@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e0d12" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/icon-192.png" />
+    <title>Gym</title>
+    <script>
+      // Se stile o codice non si caricano, la copia salvata è incompleta: la elimina e ricarica una volta sola.
+      // I dati degli allenamenti sono altrove e non vengono toccati.
+      ;(() => {
+        const repair = async () => {
+          if (sessionStorage.getItem('repaired')) return
+          sessionStorage.setItem('repaired', '1')
+          const online = await fetch('/sw.js', { cache: 'no-store' }).then((response) => response.ok, () => false)
+          if (!online) return
+          for (const key of await caches.keys()) await caches.delete(key)
+          for (const worker of await navigator.serviceWorker.getRegistrations()) await worker.unregister()
+          location.reload()
+        }
+        addEventListener('error', (event) => event.target.matches?.('script, link[rel=stylesheet]') && repair(), true)
+        addEventListener('load', () => getComputedStyle(document.documentElement).getPropertyValue('--bg') || repair())
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

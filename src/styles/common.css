@@ -409,6 +409,17 @@ section:not([class]) > h2 {
 }
 
 [data-width~='tight'] {
+  .muscles-card {
+    flex-wrap: wrap;
+  }
+  .muscles-card .body-figure {
+    width: 84px;
+    height: auto;
+  }
+  .muscles-card .change {
+    flex-basis: 100%;
+    text-align: right;
+  }
   .planned-values:has(.stepper) {
     font-size: 17px;
   }

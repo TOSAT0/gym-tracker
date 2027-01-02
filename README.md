@@ -14,15 +14,17 @@ A personal web app for tracking gym workouts. It is used on a phone, works offli
 
 Built with React, TypeScript and Vite. Data is stored in IndexedDB.
 
-| Plans, Glass style | Guided workout | Load trend |
-| --- | --- | --- |
-| ![List of workout plans](docs/plans.png) | ![Workout with a rest timer](docs/workout.png) | ![Chart of an exercise](docs/trend.png) |
+## Screenshots
 
-| Weekly sets | Exercises | Body weight, Pixel style |
-| --- | --- | --- |
-| ![Sets per muscle compared with the goals](docs/muscles.png) | ![Machines and exercises](docs/exercises.png) | ![Chart of body weight](docs/body.png) |
+All in the Native Minimal style, with sample data.
 
-The screenshots use sample data.
+| Plans | A plan | Guided workout |
+| :---: | :---: | :---: |
+| <img src="docs/plans.png" width="250" alt="List of workout plans"> | <img src="docs/plan.png" width="250" alt="Exercises, sets and rest times of a plan"> | <img src="docs/workout.png" width="250" alt="Workout with a rest timer"> |
+| **Exercises** | **Load trend** | **Weekly sets** |
+| <img src="docs/exercises.png" width="250" alt="List of machines and exercises"> | <img src="docs/trend.png" width="250" alt="Weight and reps of an exercise over time"> | <img src="docs/muscles.png" width="250" alt="Sets per muscle compared with the goals"> |
+| **Body weight** | **Settings** | **Style, colour and zoom** |
+| <img src="docs/body.png" width="250" alt="Chart of body weight"> | <img src="docs/settings.png" width="250" alt="List of settings"> | <img src="docs/appearance.png" width="250" alt="Choice of style, colour and zoom"> |
 
 ## Development
 

@@ -2,18 +2,19 @@ import type { createBrowserRouter } from 'react-router'
 import { registerSW } from 'virtual:pwa-register'
 import { SECTIONS } from '../components/NavBar'
 import { activeWorkout } from '../data/workouts'
+import { LOCALE } from './text'
 
 const UPDATED_KEY = 'just-updated'
 
-export const VERSION_TEXT = `Versione del ${new Date(__BUILD_TIME__).toLocaleString('it', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`
+export const VERSION_TEXT = `Version of ${new Date(__BUILD_TIME__).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`
 
-/** Vero se la versione nuova è già pronta e manca solo di ricaricare la pagina. */
+/** True if the new version is ready and only a page reload is missing. */
 let ready = false
 
 /**
- * Cerca una versione nuova all'avvio e ogni volta che l'app torna in primo piano.
- * La pagina si ricarica solo nelle sezioni principali, mai mentre si compila un modulo
- * o con un allenamento in corso.
+ * Looks for a new version at start and whenever the app returns to the foreground.
+ * The page reloads only in the main sections, never while filling in a form
+ * or with a workout in progress.
  */
 export function keepUpdated(router: ReturnType<typeof createBrowserRouter>) {
   const reloadIfFree = async () => {
@@ -37,10 +38,10 @@ export function keepUpdated(router: ReturnType<typeof createBrowserRouter>) {
   })
 }
 
-/** Vero dopo che la pagina si è ricaricata con la versione nuova, chiesta dalle impostazioni. */
+/** True after the page reloaded with the new version, requested from the settings. */
 export const wasJustUpdated = () => sessionStorage.getItem(UPDATED_KEY) !== null
 
-/** Cerca una versione nuova e la carica appena è scaricata per intero. Restituisce l'esito solo se la pagina non si ricarica. */
+/** Looks for a new version and loads it once fully downloaded. Returns the outcome only if the page does not reload. */
 export async function updateNow(): Promise<'current' | 'failed'> {
   sessionStorage.removeItem(UPDATED_KEY)
   const registration = await navigator.serviceWorker?.getRegistration()

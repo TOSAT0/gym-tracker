@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { zoomFactor } from '../lib/appearance'
 import { DragIcon } from './icons'
 
 type Props<T> = {
@@ -11,10 +12,10 @@ type Props<T> = {
 
 type Drag = { from: number; to: number; offset: number; height: number }
 
-/** Distanza dai bordi, in pixel, entro cui l'elenco scorre mentre si trascina. */
+/** Distance from the edges, in pixels, within which the list scrolls while dragging. */
 const EDGE = 70
 
-/** Elenco da riordinare trascinando la maniglia, o con le frecce della tastiera. */
+/** List reordered by dragging the handle, or with the arrow keys. */
 export function SortableList<T>({ items, keyOf, nameOf, onMove, children }: Props<T>) {
   const list = useRef<HTMLUListElement>(null)
   const stop = useRef<() => void>(undefined)
@@ -80,9 +81,10 @@ export function SortableList<T>({ items, keyOf, nameOf, onMove, children }: Prop
 
   const shift = (index: number) => {
     if (!drag) return undefined
-    if (index === drag.from) return `translateY(${drag.offset}px)`
-    if (index > drag.from && index <= drag.to) return `translateY(${-drag.height}px)`
-    if (index < drag.from && index >= drag.to) return `translateY(${drag.height}px)`
+    const move = (distance: number) => `translateY(${distance / zoomFactor()}px)`
+    if (index === drag.from) return move(drag.offset)
+    if (index > drag.from && index <= drag.to) return move(-drag.height)
+    if (index < drag.from && index >= drag.to) return move(drag.height)
     return undefined
   }
 
@@ -93,7 +95,7 @@ export function SortableList<T>({ items, keyOf, nameOf, onMove, children }: Prop
           <button
             type="button"
             className="drag-handle"
-            aria-label={`Sposta ${nameOf(item)}`}
+            aria-label={`Move ${nameOf(item)}`}
             onPointerDown={(event) => start(event, index)}
             onKeyDown={(event) => moveWithKeys(event, index)}
           >

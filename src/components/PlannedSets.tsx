@@ -6,7 +6,7 @@ import { TimeStepper } from './Stepper'
 
 type Props = { mode: Mode; range: boolean; sets: PlannedSet[]; exercise: Exercise; onChange: (sets: PlannedSet[]) => void }
 
-/** Serie di una scheda. I valori si toccano e si scrivono. */
+/** Sets of a plan. Tap a value to type it. */
 export function PlannedSets({ mode, range, sets, exercise, onChange }: Props) {
   const withLoad = exercise.equipment !== 'cardio'
   const first = sets[0]!
@@ -14,9 +14,9 @@ export function PlannedSets({ mode, range, sets, exercise, onChange }: Props) {
   return (
     <div>
       <div className="group-head">
-        <h2>Serie</h2>
+        <h2>Sets</h2>
         <button type="button" disabled={allEqual} onClick={() => onChange(sets.map(() => ({ ...first })))}>
-          Copia la prima su tutte
+          Copy the first to all
         </button>
       </div>
       <ul className="sets">
@@ -28,11 +28,11 @@ export function PlannedSets({ mode, range, sets, exercise, onChange }: Props) {
               <span className="set-number">{number}</span>
               <div className="planned-values">
                 {mode === 'time' ? (
-                  <TimeStepper label={`Durata serie ${number}`} min={5} value={set.target} onChange={(target) => replace({ target })} />
+                  <TimeStepper label={`Duration of set ${number}`} min={5} value={set.target} onChange={(target) => replace({ target })} />
                 ) : range ? (
                   <>
                     <NumberBox
-                      label={`Minimo serie ${number}`}
+                      label={`Minimum of set ${number}`}
                       integer
                       min={1}
                       value={set.target}
@@ -41,7 +41,7 @@ export function PlannedSets({ mode, range, sets, exercise, onChange }: Props) {
                     />
                     <span className="dash">-</span>
                     <NumberBox
-                      label={`Massimo serie ${number}`}
+                      label={`Maximum of set ${number}`}
                       integer
                       min={2}
                       value={set.targetMax ?? set.target}
@@ -50,17 +50,17 @@ export function PlannedSets({ mode, range, sets, exercise, onChange }: Props) {
                     />
                   </>
                 ) : (
-                  <NumberBox label={`Obiettivo serie ${number}`} integer min={1} value={set.target} onChange={(target) => replace({ target })} />
+                  <NumberBox label={`Goal of set ${number}`} integer min={1} value={set.target} onChange={(target) => replace({ target })} />
                 )}
                 {withLoad && (
                   <>
                     <span>x</span>
-                    <NumberBox label={`Carico serie ${number}`} min={0} value={set.load} onChange={(load) => replace({ load })} />
+                    <NumberBox label={`Load of set ${number}`} min={0} value={set.load} onChange={(load) => replace({ load })} />
                     <span>kg</span>
                   </>
                 )}
               </div>
-              <button type="button" className="remove-set" aria-label={`Togli serie ${number}`} disabled={sets.length === 1} onClick={() => onChange(sets.toSpliced(index, 1))}>
+              <button type="button" className="remove-set" aria-label={`Remove set ${number}`} disabled={sets.length === 1} onClick={() => onChange(sets.toSpliced(index, 1))}>
                 <CloseIcon />
               </button>
             </li>
@@ -68,7 +68,7 @@ export function PlannedSets({ mode, range, sets, exercise, onChange }: Props) {
         })}
         <li>
           <button type="button" className="add-set" onClick={() => onChange([...sets, { ...sets.at(-1)! }])}>
-            <span>Aggiungi una serie</span>
+            <span>Add a set</span>
             <PlusIcon />
           </button>
         </li>

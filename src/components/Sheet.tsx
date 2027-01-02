@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useRef } from 'react'
 
 type Props = { label: string; className?: string; onClose: () => void; children: ReactNode }
 
-/** Pannello sopra la pagina, che si chiude anche con il tasto Indietro. */
+/** Panel over the page, which the Back button also closes. */
 export function Sheet({ label, className = 'sheet', onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {

@@ -10,7 +10,7 @@ type Props = {
   onCancel: () => void
 }
 
-export function ConfirmDialog({ title, text, confirm, cancel = 'Annulla', onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ title, text, confirm, cancel = 'Cancel', onConfirm, onCancel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     dialog.current?.showModal()
@@ -40,10 +40,10 @@ export function ConfirmDialog({ title, text, confirm, cancel = 'Annulla', onConf
 export function UnsavedDialog({ onLeave, onStay }: { onLeave: () => void; onStay: () => void }) {
   return (
     <ConfirmDialog
-      title="Uscire senza salvare?"
-      text="Le modifiche fatte in questa schermata andranno perse."
-      confirm="Esci"
-      cancel="Resta"
+      title="Leave without saving?"
+      text="The changes made on this screen will be lost."
+      confirm="Leave"
+      cancel="Stay"
       onConfirm={onLeave}
       onCancel={onStay}
     />

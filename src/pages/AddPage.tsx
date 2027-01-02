@@ -5,24 +5,24 @@ import { useGoBack } from '../lib/navigation'
 
 const GROUPS = [
   {
-    title: 'Un macchinario',
-    choices: [{ to: '/macchinari/nuovo', title: 'Nuovo macchinario', text: 'Nome, marca e come si carica. Gli esercizi li aggiungi dopo' }],
+    title: 'A machine',
+    choices: [{ to: '/machines/new', title: 'New machine', text: 'Name, brand and how it is loaded. You add its exercises afterwards' }],
   },
   {
-    title: 'Un esercizio',
+    title: 'An exercise',
     choices: [
-      { to: '/esercizi/nuovo/macchinario', title: 'Con un macchinario', text: 'Scegli tra quelli che hai già salvato' },
-      { to: '/esercizi/nuovo/pesi', title: 'Con i pesi', text: 'Manubri, bilanciere o altro' },
-      { to: '/esercizi/nuovo/corpo-libero', title: 'A corpo libero', text: 'Senza attrezzi, come il plank' },
-      { to: '/esercizi/nuovo/cardio', title: 'Cardio', text: 'Senza un macchinario salvato, come la corsa all’aperto' },
+      { to: '/exercises/new/machine', title: 'On a machine', text: 'Choose one you have already saved' },
+      { to: '/exercises/new/weights', title: 'With free weights', text: 'Dumbbells, barbell or other' },
+      { to: '/exercises/new/bodyweight', title: 'Bodyweight', text: 'No equipment, like a plank' },
+      { to: '/exercises/new/cardio', title: 'Cardio', text: 'Without a saved machine, like running outdoors' },
     ],
   },
 ]
 
 export function AddPage() {
-  const goBack = useGoBack('/esercizi')
+  const goBack = useGoBack('/exercises')
   return (
-    <Screen title="Cosa vuoi aggiungere?" onBack={() => goBack()}>
+    <Screen title="What do you want to add?" onBack={() => goBack()}>
       {GROUPS.map(({ title: group, choices }) => (
         <section key={group} className="group">
           <h2>{group}</h2>

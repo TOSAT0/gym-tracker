@@ -4,16 +4,16 @@ type Props = {
   time: ReactNode
   label: string
   text: string
-  /** Parte di tempo che resta, da 0 a 1. */
+  /** Share of time left, from 0 to 1. */
   left: number
   action?: { label: string; icon: ReactNode; filled?: boolean; onClick: () => void }
   onOpen: () => void
 }
 
-/** Barra fissa con il tempo e la serie a cui tocca. */
+/** Fixed bar with the time and the next set. */
 export function WorkoutBar({ time, label, text, left, action, onOpen }: Props) {
   return (
-    <section className="workout-bar" aria-label="Serie in corso">
+    <section className="workout-bar" aria-label="Current set">
       <div>
         <button type="button" className="workout-bar-main" onClick={onOpen}>
           <span className="workout-bar-time">{time}</span>

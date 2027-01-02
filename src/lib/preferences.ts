@@ -4,7 +4,7 @@ const DEFAULTS = { sound: true, vibration: true, keepAwake: true }
 
 export const CHARTS = ['steps', 'both', 'strength', 'volume'] as const
 
-/** Grafico dell'andamento di un esercizio. */
+/** Trend chart of an exercise. */
 export type Chart = (typeof CHARTS)[number]
 
 export type Preference = keyof typeof DEFAULTS

@@ -5,7 +5,7 @@ type Props<T extends string> = {
   options: Option<T>[]
   value: T
   onChange: (value: T) => void
-  /** "tabs": poche voci affiancate. "chips": elenco di filtri. */
+  /** "tabs": a few options side by side. "chips": a list of filters. */
   variant: 'tabs' | 'chips'
 }
 

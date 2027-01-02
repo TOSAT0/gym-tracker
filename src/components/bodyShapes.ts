@@ -1,21 +1,21 @@
-// Disegno di Humanome (humanome.co), da Z-Anatomy e BodyParts3D, licenza CC BY-SA 4.0: vedi public/licenze.txt.
-// Modificato: contorni arrotondati, muscoli minori uniti, pettorale e trapezio divisi per ricavare il fascio basso e i romboidi.
+// Drawing by Humanome (humanome.co), from Z-Anatomy and BodyParts3D, licensed under CC BY-SA 4.0: see public/licences.txt.
+// Modified: rounded outlines, minor muscles merged, chest and traps split to obtain the lower part and the rhomboids.
 
-/** Fasci coperti da altri muscoli, che la figura non può mostrare. */
+/** Parts covered by other muscles, which the figure cannot show. */
 export const DEEP_REGIONS = ['quads.vastusIntermedius', 'glutes.minimus']
 
-/** Larghezza di una vista: la metà destra è lo specchio della sinistra. */
+/** Width of one view: the right half mirrors the left one. */
 export const VIEW_WIDTH = 400.3
 
 type Shape = {
-  /** Muscolo, seguito dal fascio se ne ha. Vuoto per i muscoli che non si scelgono. */
+  /** Muscle, followed by its part if it has any. Empty for muscles that cannot be chosen. */
   region: string
   d: string
 }
 
 type View = {
   outline: string
-  /** Forme della metà sinistra. */
+  /** Shapes of the left half. */
   shapes: Shape[]
 }
 

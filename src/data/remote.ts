@@ -1,6 +1,6 @@
 import type { Page, RemoteRecord } from '../../server/protocol'
 
-/** "offline": nessuna risposta. "expired": il telefono non è più collegato. "outdated": serve una versione più nuova dell'app. */
+/** "offline": no answer. "expired": the phone is no longer linked. "outdated": a newer version of the app is needed. */
 export type RemoteProblem = 'offline' | 'expired' | 'outdated' | 'failed'
 
 export class RemoteError extends Error {
@@ -51,7 +51,7 @@ export const remoteOf = (token: string): Remote => ({
 
 export const passwordExists = async (): Promise<boolean> => (await (await call('/api/access', 'GET', null)).json()).created
 
-/** Restituisce il codice che identifica questo telefono. */
+/** Returns the code that identifies this phone. */
 export const enter = async (password: string, create: boolean): Promise<string> => (await (await call('/api/access', 'POST', null, { password, create })).json()).token
 
 export async function changePassword(token: string, password: string): Promise<void> {

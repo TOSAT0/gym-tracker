@@ -10,10 +10,10 @@ import { copyStatus } from '../lib/onlineCopyText'
 import { count } from '../lib/text'
 
 export function OnlineCopyPage() {
-  const goBack = useGoBack('/impostazioni')
+  const goBack = useGoBack('/settings/data')
   const { linked } = useOnlineCopy()
   return (
-    <Screen title="Copia online" onBack={() => goBack()}>
+    <Screen title="Online copy" onBack={() => goBack()}>
       {linked === true && <Linked />}
       {linked === false && <Unlinked />}
     </Screen>
@@ -32,28 +32,28 @@ function Unlinked() {
 
   return (
     <>
-      {phase === 'expired' && <p className="hint">La password è cambiata o il telefono è stato scollegato. I dati qui sul telefono ci sono ancora.</p>}
-      {created === undefined && <p className="hint">Controllo la connessione…</p>}
+      {phase === 'expired' && <p className="hint">The password was changed or this phone was unlinked. The data on this phone is still here.</p>}
+      {created === undefined && <p className="hint">Checking the connection…</p>}
       {created === 'failed' && (
         <section className="group">
-          <p className="hint">Per collegare il telefono serve la rete.</p>
+          <p className="hint">You need to be online to link this phone.</p>
           <Button variant="secondary" onClick={check}>
-            Riprova
+            Try again
           </Button>
         </section>
       )}
       {created === false && (
         <section className="group">
-          <h2>Scegli una password</h2>
-          <p className="hint">La scrivi una volta per telefono. Ti serve per ritrovare i dati se lo cambi, quindi conservala.</p>
-          <PasswordForm label="Password nuova" isNew confirm="Attiva la copia" onSubmit={(password) => connect(password, true)} />
+          <h2>Choose a password</h2>
+          <p className="hint">You enter it once per phone. You need it to get your data back if you change phone, so keep it safe.</p>
+          <PasswordForm label="New password" isNew confirm="Turn on the copy" onSubmit={(password) => connect(password, true)} />
         </section>
       )}
       {created === true && (
         <section className="group">
-          <h2>Collega questo telefono</h2>
-          <p className="hint">Con la tua password ritrovi schede, esercizi e allenamenti già salvati online.</p>
-          <PasswordForm label="Password" isNew={false} confirm="Collega" onSubmit={(password) => connect(password, false)} />
+          <h2>Link this phone</h2>
+          <p className="hint">Your password brings back the plans, exercises and workouts already saved online.</p>
+          <PasswordForm label="Password" isNew={false} confirm="Link" onSubmit={(password) => connect(password, false)} />
         </section>
       )}
     </>
@@ -71,22 +71,22 @@ function Linked() {
       <section className="group">
         <div className="card" role="status">
           <strong>{copyStatus(copy)}</strong>
-          <p>{waiting === 0 ? 'Non c’è niente da inviare.' : `${count(waiting, 'modifica', 'modifiche')} da inviare.`}</p>
+          <p>{waiting === 0 ? 'Nothing to send.' : `${count(waiting, 'change', 'changes')} to send.`}</p>
         </div>
-        <p className="hint">Parte da sola dopo ogni modifica e a fine allenamento. Senza rete aspetta, e riparte quando la rete torna.</p>
+        <p className="hint">It starts by itself after each change and at the end of a workout. Offline it waits, and starts again once connected.</p>
         <Button variant="secondary" disabled={copy.phase === 'working'} onClick={() => void copyNow()}>
-          Copia adesso
+          Copy now
         </Button>
       </section>
       <section className="group">
         <h2>Password</h2>
         {panel === 'password' ? (
           <>
-            <p className="hint">Gli altri telefoni collegati dovranno inserire quella nuova.</p>
+            <p className="hint">The other linked phones will have to enter the new one.</p>
             <PasswordForm
-              label="Password nuova"
+              label="New password"
               isNew
-              confirm="Cambia password"
+              confirm="Change password"
               onSubmit={async (password) => {
                 await changePassword(password)
                 setPanel(undefined)
@@ -97,22 +97,22 @@ function Linked() {
         ) : (
           <>
             <p className="hint" role="status">
-              {changed ? 'Password cambiata.' : 'Se l’hai dimenticata, da qui ne scegli un’altra.'}
+              {changed ? 'Password changed.' : 'If you forgot it, you can choose another one here.'}
             </p>
             <Button variant="secondary" onClick={() => setPanel('password')}>
-              Cambia password
+              Change password
             </Button>
           </>
         )}
       </section>
       <Button variant="secondary" onClick={() => setPanel('leave')}>
-        Scollega questo telefono
+        Unlink this phone
       </Button>
       {panel === 'leave' && (
         <ConfirmDialog
-          title="Scollegare questo telefono?"
-          text="I dati restano qui e online, ma le prossime modifiche non vengono più copiate."
-          confirm="Scollega"
+          title="Unlink this phone?"
+          text="The data stays here and online, but the next changes will not be copied."
+          confirm="Unlink"
           onConfirm={() => void disconnect()}
           onCancel={() => setPanel(undefined)}
         />

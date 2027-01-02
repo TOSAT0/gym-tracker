@@ -4,7 +4,7 @@ export type Result = NonNullable<LoggedSet['result']>
 
 const IDLE = { rest: null, timer: null, timed: null }
 
-/** Stato dell'allenamento. Completa quello salvato da versioni precedenti, che non indicava l'esercizio in corso né la serie della pausa. */
+/** State of the workout. Completes the one saved by earlier versions, which lacked the current exercise and the set of the rest. */
 export function sessionOf({ session, entries }: Workout): Session {
   const entryId = session?.entryId ?? entries[0]?.id ?? null
   return { ...IDLE, ...session, entryId, activeId: session?.activeId ?? entryId, rest: session?.rest?.set ? session.rest : null }
@@ -12,18 +12,18 @@ export function sessionOf({ session, entries }: Workout): Session {
 
 const entryOf = ({ entries }: Workout, entryId: string | null) => entries.find(({ id }) => id === entryId) ?? entries[0]
 
-/** Esercizio mostrato. */
+/** Exercise shown. */
 export const currentEntry = (workout: Workout) => entryOf(workout, sessionOf(workout).entryId)
 
-/** Esercizio a cui tocca. */
+/** Exercise whose turn it is. */
 export const activeEntry = (workout: Workout) => entryOf(workout, sessionOf(workout).activeId)
 
-/** Prima serie da fare, o -1 se sono tutte fatte. */
+/** First set to do, or -1 if all are done. */
 export const pendingSet = ({ sets }: WorkoutEntry) => sets.findIndex(({ result }) => result === null)
 
 export const doneCount = (sets: LoggedSet[]) => sets.filter(({ result }) => result !== null).length
 
-/** Primo esercizio con serie da fare, partendo da quello indicato e ricominciando dall'inizio. */
+/** First exercise with sets to do, from the given one and wrapping around. */
 export function nextEntry({ entries }: Workout, fromId: string): WorkoutEntry | undefined {
   const from = Math.max(0, entries.findIndex(({ id }) => id === fromId))
   return [...entries.slice(from), ...entries.slice(0, from)].find((entry) => pendingSet(entry) >= 0)
@@ -36,12 +36,12 @@ const withEntry = (workout: Workout, entryId: string, change: (entry: WorkoutEnt
   entries: workout.entries.map((entry) => (entry.id === entryId ? change(entry) : entry)),
 })
 
-/** Corregge il risultato di una serie senza toccare la pausa in corso. */
+/** Corrects the result of a set without touching the rest in progress. */
 export function setResult(workout: Workout, entryId: string, index: number, result: Result): Workout {
   return withEntry(workout, entryId, (entry) => ({ ...entry, sets: entry.sets.map((set, i) => (i === index ? { ...set, result } : set)) }))
 }
 
-/** Registra una serie e fa partire la pausa dal momento indicato. L'esercizio mostrato cambia solo a fine pausa. */
+/** Logs a set and starts the rest from the given time. The exercise shown changes only at the end of the rest. */
 export function completeSet(workout: Workout, entryId: string, index: number, result: Result, at: number): Workout {
   const entry = workout.entries.find(({ id }) => id === entryId)
   if (!entry || entry.sets[index]?.result !== null) return workout
@@ -53,13 +53,13 @@ export function completeSet(workout: Workout, entryId: string, index: number, re
   return seconds > 0 ? resting : endRest(resting)
 }
 
-/** Chiude la pausa. Passa all'esercizio a cui tocca, se non se ne sta guardando un altro. */
+/** Ends the rest. Moves to the exercise whose turn it is, unless another one is being viewed. */
 export function endRest(workout: Workout): Workout {
   const { rest, entryId, activeId } = sessionOf(workout)
   return rest ? withSession(workout, { rest: null, entryId: entryId === rest.set.entryId ? activeId : entryId }) : workout
 }
 
-/** Ferma la pausa, o la fa ripartire da dov'era. */
+/** Stops the rest, or resumes it from where it was. */
 export function toggleRest(workout: Workout, now: number): Workout {
   const { rest } = sessionOf(workout)
   if (!rest) return workout
@@ -68,26 +68,26 @@ export function toggleRest(workout: Workout, now: number): Workout {
   return withSession(workout, { rest: { ...rest, startedAt: rest.startedAt + delay, endsAt: rest.endsAt + delay, stoppedAt: null } })
 }
 
-/** Guarda un esercizio senza cambiare quello a cui tocca. */
+/** Views an exercise without changing whose turn it is. */
 export const viewEntry = (workout: Workout, entryId: string) => withSession(workout, { entryId })
 
-/** Passa a un altro esercizio. Una pausa già partita continua. Se non ha serie da fare, lo mostra soltanto. */
+/** Moves to another exercise. A rest already started goes on. If there are no sets to do, it only shows it. */
 export function chooseEntry(workout: Workout, entryId: string): Workout {
   const entry = workout.entries.find(({ id }) => id === entryId)
   return entry && pendingSet(entry) >= 0 ? withSession(workout, { entryId, activeId: entryId, timer: null, timed: null }) : viewEntry(workout, entryId)
 }
 
-/** Comincia la prossima serie di un esercizio, saltando la pausa. */
+/** Starts the next set of an exercise, skipping the rest. */
 export const takeEntry = (workout: Workout, entryId: string) => withSession(workout, { ...IDLE, entryId, activeId: entryId })
 
-/** Riporta una serie tra quelle da fare e chiude la pausa. */
+/** Puts a set back among those to do and ends the rest. */
 export const reopenSet = (workout: Workout, entryId: string, index: number) =>
   takeEntry(withEntry(workout, entryId, (entry) => ({ ...entry, sets: entry.sets.map((set, i) => (i === index ? { ...set, result: null } : set)) })), entryId)
 
 export const startTimer = (workout: Workout, entryId: string, seconds: number, load: number, now: number) =>
   withSession(workout, { ...IDLE, activeId: entryId, timer: { startedAt: now, endsAt: now + seconds * 1000, load } })
 
-/** Chiude la serie a tempo, fermata prima o arrivata in fondo. Se servono le ripetizioni, resta in attesa di quelle. */
+/** Ends the timed set, stopped early or completed. If its reps are needed, it waits for them. */
 export function stopTimer(workout: Workout, now: number): Workout {
   const { timer } = sessionOf(workout)
   const entry = activeEntry(workout)
@@ -98,13 +98,13 @@ export function stopTimer(workout: Workout, now: number): Workout {
   return completeSet(workout, entry.id, pendingSet(entry), { reps: null, seconds, load: timer.load }, at)
 }
 
-/** Aggiunge un esercizio dopo quello mostrato e passa a quello nuovo. */
+/** Adds an exercise after the one shown and moves to it. */
 export function addEntry(workout: Workout, entry: WorkoutEntry): Workout {
   const position = workout.entries.findIndex(({ id }) => id === sessionOf(workout).entryId) + 1
   return chooseEntry({ ...workout, entries: workout.entries.toSpliced(position, 0, entry) }, entry.id)
 }
 
-/** Aggiunge una serie uguale all'ultima. Tocca a lei se l'esercizio era appena finito. */
+/** Adds a set equal to the last one. It is next if the exercise had just been finished. */
 export function addSet(workout: Workout, entryId: string): Workout {
   const added = withEntry(workout, entryId, (entry) => ({ ...entry, sets: [...entry.sets, { ...entry.sets.at(-1)!, result: null }] }))
   const active = activeEntry(workout)
@@ -112,7 +112,7 @@ export function addSet(workout: Workout, entryId: string): Workout {
   return justFinished ? withSession(added, { activeId: entryId }) : added
 }
 
-/** Toglie una serie. L'ultima rimasta non si può togliere. */
+/** Removes a set. The last one left cannot be removed. */
 export function removeSet(workout: Workout, entryId: string, index: number): Workout {
   const entry = workout.entries.find(({ id }) => id === entryId)
   if (!entry || entry.sets.length < 2 || !entry.sets[index]) return workout
@@ -125,22 +125,30 @@ export function removeSet(workout: Workout, entryId: string, index: number): Wor
   return withSession(removed, { ...session, rest: { ...rest, set: { entryId, index: rest.set.index - 1 } } })
 }
 
-/** Passa da ripetizioni a tempo o viceversa, per tutte le serie. */
+/** Switches between reps and time, for all sets. */
 export const setMode = (workout: Workout, entryId: string, mode: Mode, target: Pick<PlannedSet, 'target' | 'targetMax'>) =>
   withEntry(workout, entryId, (entry) => ({ ...entry, mode, askReps: false, sets: entry.sets.map(({ load }) => ({ ...target, load, result: null })) }))
 
+/** Copy of an exercise without an optional field. */
+export function without(entry: WorkoutEntry, key: 'replaces' | 'cutShort' | 'warmup'): WorkoutEntry {
+  const copy = { ...entry }
+  delete copy[key]
+  return copy
+}
+
 const FORGOTTEN_AFTER = 60 * 60 * 1000
 
-/** Chiude l'allenamento. Se era rimasto aperto a lungo, vale l'ora dell'ultima modifica. */
+/** Ends the workout. If it was left open for long, the time of the last change counts. */
 export function finish(workout: Workout, now: number): Workout {
-  const finished = { ...workout, finishedAt: now - workout.updatedAt > FORGOTTEN_AFTER ? workout.updatedAt : now }
+  const entries = workout.entries.map((entry) => without(entry, 'replaces'))
+  const finished = { ...workout, entries, finishedAt: now - workout.updatedAt > FORGOTTEN_AFTER ? workout.updatedAt : now }
   delete finished.session
   return finished
 }
 
 /**
- * Valori proposti per una serie da fare. Il carico segue quello usato nelle serie prima, se la scheda lo prevedeva uguale.
- * Le ripetizioni di un intervallo e il carico mancante vengono dall'ultima volta.
+ * Values suggested for a set to do. The load follows the one used in the previous sets, if the plan had it equal.
+ * The reps of a range and a missing load come from the last time.
  */
 export function suggest(entry: WorkoutEntry, index: number, last: LoggedSet[]): { amount: number; load: number } {
   const set = entry.sets[index]!
@@ -153,7 +161,7 @@ export function suggest(entry: WorkoutEntry, index: number, last: LoggedSet[]): 
 
 const maxReps = ({ target, targetMax }: PlannedSet) => targetMax ?? target
 
-/** Data dell'ultimo allenamento finito per ogni scheda. */
+/** Date of the last finished workout of each plan. */
 export function lastDoneByPlan(workouts: Workout[]): Map<string, number> {
   const dates = new Map<string, number>()
   for (const { planId, startedAt, finishedAt } of workouts) {

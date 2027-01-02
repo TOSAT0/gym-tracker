@@ -3,15 +3,15 @@ import { Choice } from './Choice'
 export function SidesField({ value, onChange }: { value: boolean; onChange: (oneSide: boolean) => void }) {
   return (
     <section className="group">
-      <h2>Come lo fai</h2>
+      <h2>How you do it</h2>
       <Choice
         variant="chips"
-        label="Come lo fai"
+        label="How you do it"
         value={value ? 'one' : 'both'}
         onChange={(side) => onChange(side === 'one')}
         options={[
-          { value: 'both', label: 'Due lati insieme' },
-          { value: 'one', label: 'Un lato alla volta' },
+          { value: 'both', label: 'Both sides together' },
+          { value: 'one', label: 'One side at a time' },
         ]}
       />
     </section>

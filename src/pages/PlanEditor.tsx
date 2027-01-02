@@ -34,7 +34,7 @@ export function PlanEditor() {
 type FormProps = { plan?: Plan; start: PlanDraft; exercises: Exercise[]; machines: Machine[] }
 
 function PlanForm({ plan, start, exercises, machines }: FormProps) {
-  const base = plan ? `/schede/${plan.id}/modifica` : '/schede/nuova'
+  const base = plan ? `/plans/${plan.id}/edit` : '/plans/new'
   const navigate = useNavigate()
   const goBack = useGoBack('/')
   const exerciseOf = (item: PlanItem) => exercises.find(({ id }) => id === item.exerciseId)
@@ -50,7 +50,7 @@ function PlanForm({ plan, start, exercises, machines }: FormProps) {
     const saved = await save(db.plans, { ...draft, name: draft.name.trim() })
     exit.allowExit()
     if (plan) goBack()
-    else void navigate(`/schede/${saved.id}`, { replace: true })
+    else void navigate(`/plans/${saved.id}`, { replace: true })
   }
 
   function cancel() {
@@ -61,21 +61,21 @@ function PlanForm({ plan, start, exercises, machines }: FormProps) {
   async function confirmDelete() {
     if (!plan) return
     exit.allowExit()
-    // Salta anche la pagina della scheda, che non esiste più.
+    // Also skips the plan page, which no longer exists.
     goBack(2)
     await remove(db.plans, plan.id)
   }
 
   function add(exercise: Exercise) {
     change({ items: [...draft.items, newItem(exercise)] })
-    void navigate(`${base}/esercizi/${draft.items.length}`, { replace: true })
+    void navigate(`${base}/exercises/${draft.items.length}`, { replace: true })
   }
 
   const fields = (
     <form id="plan-form" className="form" onSubmit={submit}>
-      <Field label="Nome" required pattern=".*\S.*" placeholder="Per esempio Push" value={draft.name} onChange={(event) => change({ name: event.target.value })} />
+      <Field label="Name" required pattern=".*\S.*" placeholder="For example Push" value={draft.name} onChange={(event) => change({ name: event.target.value })} />
       <section className="group">
-        <h2>Esercizi</h2>
+        <h2>Exercises</h2>
         <p className="hint">{planSummary(draft.items.length, estimateDuration(draft.items))}</p>
         <SortableList
           items={draft.items}
@@ -87,7 +87,7 @@ function PlanForm({ plan, start, exercises, machines }: FormProps) {
             const exercise = exerciseOf(item)
             return (
               exercise && (
-                <Link className="row" to={`${base}/esercizi/${index}`}>
+                <Link className="row" to={`${base}/exercises/${index}`}>
                   <span className="row-text">
                     <strong>{exercise.name}</strong>
                     <span>{placeName(exercise, machineOf(exercise))}</span>
@@ -100,20 +100,20 @@ function PlanForm({ plan, start, exercises, machines }: FormProps) {
           }}
         </SortableList>
       </section>
-      <Link className="button button-secondary" to={`${base}/aggiungi`}>
+      <Link className="button button-secondary" to={`${base}/add`}>
         <PlusIcon />
-        Aggiungi esercizio
+        Add exercise
       </Link>
       {plan && (
         <button type="button" className="text-button" onClick={() => setDeleting(true)}>
-          Elimina scheda
+          Delete plan
         </button>
       )}
     </form>
   )
   const saveButton = (
     <Button type="submit" form="plan-form">
-      Salva
+      Save
     </Button>
   )
 
@@ -128,18 +128,18 @@ function PlanForm({ plan, start, exercises, machines }: FormProps) {
                 {fields}
               </EditingScreen>
             ) : (
-              <Screen title="Nuova scheda" onBack={() => goBack()} footer={saveButton}>
+              <Screen title="New plan" onBack={() => goBack()} footer={saveButton}>
                 {fields}
               </Screen>
             )
           }
         />
         <Route
-          path="aggiungi"
+          path="add"
           element={<ExercisePicker base={base} machines={machines} exercises={exercises} chosen={draft.items.map(({ exerciseId }) => exerciseId)} onPick={add} />}
         />
         <Route
-          path="esercizi/:index"
+          path="exercises/:index"
           element={
             <PlanItemEditor
               base={base}
@@ -154,9 +154,9 @@ function PlanForm({ plan, start, exercises, machines }: FormProps) {
       </Routes>
       {deleting && (
         <ConfirmDialog
-          title="Eliminare la scheda?"
-          text="Gli esercizi restano nella sezione Esercizi."
-          confirm="Elimina"
+          title="Delete the plan?"
+          text="Its exercises stay in the Exercises section."
+          confirm="Delete"
           onConfirm={confirmDelete}
           onCancel={() => setDeleting(false)}
         />

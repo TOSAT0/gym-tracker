@@ -4,7 +4,7 @@ export type Statement = [text: string, values?: unknown[]]
 
 export type Row = Record<string, unknown>
 
-/** Esegue i comandi in un'unica transazione e restituisce le righe di ognuno. */
+/** Runs the statements in a single transaction and returns the rows of each one. */
 export type Run = (...statements: Statement[]) => Promise<Row[][]>
 
 let run: Run | undefined

@@ -12,15 +12,15 @@ const BATCH_LENGTH = 1_000_000
 type Link = {
   id: 'link'
   token: string
-  /** Ultima modifica ricevuta. Null finché i dati online non sono stati letti la prima volta. */
+  /** Last change received. Null until the online data has been read for the first time. */
   cursor: number | null
   lastAt: number | null
 }
 
-/** A che punto è la copia online. Sta in un database a parte, così non finisce nelle copie dei dati. */
+/** State of the online copy. Kept in a separate database, so it does not end up in the data copies. */
 export class SyncDatabase extends Dexie {
   links!: Table<Link, string>
-  /** Per ogni record, la modifica che si trova anche online. */
+  /** For each record, the change that is also online. */
   marks!: Table<{ key: string; updatedAt: number }, string>
 
   constructor(name = 'gym-copia-online') {
@@ -51,7 +51,7 @@ const keyOf = (kind: Kind, id: string) => `${kind}/${id}`
 
 const tableOf = (db: GymDatabase, kind: Kind) => db.table<Stored, string>(kind)
 
-/** Elementi da inviare. L'allenamento in corso aspetta di essere finito. */
+/** Items to send. The workout in progress waits until it is finished. */
 export async function pending(db: GymDatabase, memory: SyncDatabase): Promise<{ kind: Kind; id: string }[]> {
   const marks = new Map((await memory.marks.toArray()).map(({ key, updatedAt }) => [key, updatedAt]))
   const active = new Set(await db.workouts.filter(isActive).primaryKeys())
@@ -77,7 +77,7 @@ async function readAll(remote: Remote, after: number) {
   return { ...page, records }
 }
 
-/** Porta alla versione attuale i dati inviati da un'app meno recente. */
+/** Brings the data sent by an older app to the current version. */
 async function upgradeRecords(records: RemoteRecord[], version: number): Promise<RemoteRecord[]> {
   const rows = (kind: Kind) => records.filter((record) => record.kind === kind).map(({ data }) => data)
   const backup = { app: 'gym', version, createdAt: 0, ...Object.fromEntries(KINDS.map((kind) => [kind, rows(kind)])) } as unknown as Backup
@@ -86,10 +86,7 @@ async function upgradeRecords(records: RemoteRecord[], version: number): Promise
   return KINDS.flatMap((kind) => upgraded[kind].map((data) => ({ kind, data })))
 }
 
-/**
- * Tiene, di ogni elemento, la modifica più recente. Al primo collegamento di un telefono
- * i dati forniti con l'app e mai toccati lasciano il posto a quelli online.
- */
+/** Keeps the most recent change of each item. */
 async function merge(db: GymDatabase, memory: SyncDatabase, records: RemoteRecord[], first: boolean): Promise<void> {
   const equal: { key: string; updatedAt: number }[] = []
   await db.transaction('rw', KINDS, async () => {
@@ -105,10 +102,6 @@ async function merge(db: GymDatabase, memory: SyncDatabase, records: RemoteRecor
       received.forEach(({ id, updatedAt }, index) => {
         if (updatedAt >= (present[index]?.updatedAt ?? 0)) equal.push({ key: keyOf(kind, id), updatedAt })
       })
-      if (first && records.length > 0) {
-        const online = new Set(received.map(({ id }) => id))
-        await table.where('updatedAt').equals(0).and(({ id }) => !online.has(id)).delete()
-      }
     }
   })
   await memory.marks.bulkPut(equal)
@@ -136,7 +129,7 @@ async function send(db: GymDatabase, memory: SyncDatabase, remote: Remote): Prom
   await flush()
 }
 
-/** Riceve le modifiche fatte altrove e invia quelle di questo telefono. */
+/** Receives the changes made elsewhere and sends the ones of this phone. */
 export async function synchronize(db: GymDatabase, memory: SyncDatabase, remote: Remote): Promise<void> {
   await db.open()
   const current = await readLink(memory)
@@ -148,7 +141,7 @@ export async function synchronize(db: GymDatabase, memory: SyncDatabase, remote:
     if (!first) received = await readAll(remote, 0)
     received.records = await upgradeRecords(received.records, received.oldest!)
     await merge(db, memory, received.records, first)
-    // Online va inviato tutto di nuovo, nella forma attuale.
+    // Everything has to be sent online again, in its current form.
     await memory.marks.clear()
   } else {
     await merge(db, memory, received.records, first)

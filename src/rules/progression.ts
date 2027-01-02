@@ -2,15 +2,15 @@ import type { Exercise, LoggedSet, Machine, PlannedSet, WorkoutEntry } from '../
 import type { HistoryPoint } from './history'
 import { nextLoad } from './loads'
 
-/** Pesi che si possono aggiungere a un pacco pesi, in kg. */
+/** Weights that can be added to a stack, in kg. */
 const EXTRAS = [1, 1.25, 1.5, 2, 2.5, 3]
 
-/** Di quanto deve salire il carico, in percentuale, per perdere circa una ripetizione. */
+/** How much the load has to go up, in percent, to lose about one rep. */
 const PERCENT_PER_REP = 2.5
 
 const MAX_PERCENT = 10
 
-/** Minimo sotto l'obiettivo, quando c'è un numero solo. */
+/** Minimum below the goal, when there is a single number. */
 const SINGLE_WIDTH = 2
 
 const round = (value: number) => Math.round(value * 10000) / 10000
@@ -19,10 +19,10 @@ const percent = (from: number, to: number) => round((to / from - 1) * 100)
 
 const repsLost = (from: number, to: number) => Math.round(round(percent(from, to) / PERCENT_PER_REP))
 
-/** Minimo e massimo di una serie. Un numero solo è l'obiettivo, quindi il massimo. */
+/** Bottom and top of a set. A single number is the goal, so it is the top. */
 export const repRange = ({ target, targetMax }: PlannedSet) => (targetMax === undefined ? { min: Math.max(1, target - SINGLE_WIDTH), max: target } : { min: target, max: targetMax })
 
-/** Posizione del pacco pesi e peso aggiunto a mano. Null se il carico non si ottiene così. */
+/** Stack position and add-on weight. Null if the load cannot be made this way. */
 export function splitLoad(load: number, machine?: Machine): { position: number; extra: number } | null {
   if (machine?.loadType !== 'stack') return null
   for (let position = Math.floor(round(load / machine.loadStep)) * machine.loadStep; position >= 0; position -= machine.loadStep) {
@@ -33,17 +33,22 @@ export function splitLoad(load: number, machine?: Machine): { position: number; 
   return null
 }
 
-export type Increase = { load: number; /** Ripetizioni che si perdono circa con il nuovo carico. */ cost: number }
+export type Increase = { load: number; /** Reps lost, roughly, with the new load. */ cost: number }
 
-/** Prossimo carico da usare: il più alto che costa al massimo quanto è largo l'intervallo. */
-export function increase(load: number, width: number, exercise?: Exercise, machine?: Machine): Increase {
-  const at = (next: number) => ({ load: next, cost: load > 0 ? repsLost(load, next) : 0 })
+/**
+ * Next load to use: the highest one that costs at most the width of the range.
+ * "body" is the share of body weight lifted with the load: the higher it is, the less the jump matters.
+ */
+export function increase(load: number, width: number, exercise?: Exercise, machine?: Machine, body = 0): Increase {
+  const lost = (next: number) => repsLost(body + load, body + next)
+  const jump = (next: number) => percent(body + load, body + next)
+  const at = (next: number) => ({ load: next, cost: load > 0 ? lost(next) : 0 })
   const limit = Math.min(width * PERCENT_PER_REP, MAX_PERCENT)
   const first = nextLoad(load, 1, exercise, machine)
   if (load === 0) return at(first)
   let best = first
-  for (let next = first; percent(load, next) <= limit; next = nextLoad(next, 1, exercise, machine)) best = next
-  if (repsLost(load, best) <= width && percent(load, best) <= MAX_PERCENT) return at(best)
+  for (let next = first; jump(next) <= limit; next = nextLoad(next, 1, exercise, machine)) best = next
+  if (lost(best) <= width && jump(best) <= MAX_PERCENT) return at(best)
   if (machine?.loadType !== 'stack') return at(first)
 
   const below = Math.floor(round(load / machine.loadStep)) * machine.loadStep
@@ -52,38 +57,38 @@ export function increase(load: number, width: number, exercise?: Exercise, machi
     .flatMap((position) => EXTRAS.map((extra) => round(position + extra)))
     .filter((next) => next > load && next < first)
     .toSorted((a, b) => a - b)
-  const light = withExtra.findLast((next) => repsLost(load, next) <= width && percent(load, next) <= MAX_PERCENT)
+  const light = withExtra.findLast((next) => lost(next) <= width && jump(next) <= MAX_PERCENT)
   return at(light ?? withExtra[0] ?? first)
 }
 
 export type LoadChange = { from: number; to: number }
 
 export type Advice = {
-  /** "up": è ora di salire. "down": meglio scendere. "used": è stato usato un carico diverso dalla scheda. "wait": manca qualche ripetizione. */
+  /** "up": time to go up. "down": better go down. "used": a load other than the planned one was used. "wait": some reps are missing. */
   kind: 'up' | 'down' | 'used' | 'wait'
-  /** Carichi da cambiare nella scheda. */
+  /** Loads to change in the plan. */
   changes: LoadChange[]
-  /** Con "wait", a quale carico si passerà e con quante ripetizioni. */
+  /** With "wait", the next load and the reps needed to get there. */
   next?: { load: number; reps: number }
 }
 
 export type NextStep = {
   from: number
   to: number
-  /** Ripetizioni fatte e da fare, serie per serie. */
+  /** Reps done and to do, set by set. */
   reps: number[]
   goals: number[]
   missing: number
 }
 
-/** Quanto manca al prossimo aumento, partendo dalle serie dell'ultima volta. Null se il carico cambiava da una serie all'altra o manca. */
-export function nextStep(sets: LoggedSet[], exercise?: Exercise, machine?: Machine): NextStep | null {
+/** How far the next increase is, from the last time's sets. Null if the load changed between sets or is missing. */
+export function nextStep(sets: LoggedSet[], exercise?: Exercise, machine?: Machine, body = 0): NextStep | null {
   const done = sets.filter(isDone)
   if (done.length === 0 || !sameLoad(done) || done.some(({ result }) => result.reps === null || result.seconds !== null)) return null
   const from = done[0]!.result.load
   if (from === 0 && exercise?.equipment !== 'bodyweight') return null
   const ranges = done.map(repRange)
-  const next = increase(from, Math.min(...ranges.map(({ min, max }) => max - min)), exercise, machine)
+  const next = increase(from, Math.min(...ranges.map(({ min, max }) => max - min)), exercise, machine, body)
   const reps = done.map(({ result }) => result.reps!)
   const goals = ranges.map(({ min, max }) => Math.max(max, min + next.cost))
   return { from, to: next.load, reps, goals, missing: goals.reduce((sum, goal, i) => sum + Math.max(0, goal - reps[i]!), 0) }
@@ -95,7 +100,7 @@ const isDone = (set: LoggedSet): set is Done => set.result !== null
 
 const sameLoad = (sets: Done[]) => sets.every(({ result }) => result.load === sets[0]!.result.load)
 
-/** Carichi usati al posto di quelli previsti. Se cambiavano da una serie all'altra conta solo un carico che mancava. */
+/** Loads used instead of the planned ones. If they changed between sets, only a missing load counts. */
 function usedChanges(groups: Done[][]): LoadChange[] {
   return groups.flatMap((sets) => {
     const from = sets[0]!.load
@@ -105,11 +110,11 @@ function usedChanges(groups: Done[][]): LoadChange[] {
 }
 
 /**
- * Consiglio sul carico per la volta dopo. Sale quando tutte le serie arrivano al massimo dell'intervallo,
- * o a qualche ripetizione in più se il salto è grande. Scende se la prima serie resta sotto il minimo per due volte di fila.
- * "before" è lo storico dell'esercizio prima di questo allenamento, dal più vecchio.
+ * Advice on the load for the next time. It goes up when every set reaches the top of the range,
+ * or a few reps more if the jump is large. It goes down if the first set is below the minimum twice in a row.
+ * "before" is the exercise's history before this workout, oldest first.
  */
-export function adviseLoad(entry: WorkoutEntry, before: HistoryPoint[], exercise?: Exercise, machine?: Machine): Advice | null {
+export function adviseLoad(entry: WorkoutEntry, before: HistoryPoint[], exercise?: Exercise, machine?: Machine, body = 0): Advice | null {
   const done = entry.sets.filter(isDone)
   if (done.length === 0) return null
   const groups = [...new Set(done.map(({ load }) => load))].map((load) => done.filter((set) => set.load === load))
@@ -121,7 +126,7 @@ export function adviseLoad(entry: WorkoutEntry, before: HistoryPoint[], exercise
     const from = sets[0]!.load
     const load = Math.min(...sets.map(({ result }) => result.load))
     const ranges = sets.map(repRange)
-    const next = increase(load, Math.min(...ranges.map(({ min, max }) => max - min)), exercise, machine)
+    const next = increase(load, Math.min(...ranges.map(({ min, max }) => max - min)), exercise, machine, body)
     const goals = ranges.map(({ min, max }) => Math.max(max, min + next.cost))
     return {
       from,
@@ -133,7 +138,7 @@ export function adviseLoad(entry: WorkoutEntry, before: HistoryPoint[], exercise
     }
   })
 
-  const canRise = done.length === entry.sets.length && steps.every(({ load, onTop }) => onTop && (load > 0 || exercise?.equipment === 'bodyweight'))
+  const canRise = !entry.cutShort && done.length === entry.sets.length && steps.every(({ load, onTop }) => onTop && (load > 0 || exercise?.equipment === 'bodyweight'))
   if (canRise && steps.every(({ ready }) => ready)) {
     const changes = steps.map(({ from, next }) => ({ from, to: next.load })).filter(({ from, to }) => from !== to)
     return changes.length > 0 ? { kind: 'up', changes } : null

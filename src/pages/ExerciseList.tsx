@@ -15,25 +15,25 @@ export function ExerciseList() {
   const machines = useList(db.machines)
   const exercises = useList(db.exercises)
   const [params, setParams] = useSearchParams()
-  const query = params.get('cerca') ?? ''
+  const query = params.get('search') ?? ''
   if (!machines || !exercises) return null
 
   const catalog = buildCatalog(machines, exercises, query)
   const nothing = catalog.machines.length + catalog.others.length === 0
   return (
     <Screen
-      title="Esercizi"
+      title="Exercises"
       action={
-        <Link className="icon-button" to="/esercizi/aggiungi" aria-label="Aggiungi">
+        <Link className="icon-button" to="/exercises/add" aria-label="Add">
           <PlusIcon />
         </Link>
       }
     >
-      <SearchField label="Cerca macchina, esercizio o muscolo" value={query} onChange={(value) => setParams(value ? { cerca: value } : {}, { replace: true })} />
-      {query && nothing && <p className="hint">Nessun risultato. Prova con un’altra parola.</p>}
+      <SearchField label="Search machine, exercise or muscle" value={query} onChange={(value) => setParams(value ? { search: value } : {}, { replace: true })} />
+      {query && nothing && <p className="hint">No results. Try another word.</p>}
       {(catalog.machines.length > 0 || machines.length === 0) && (
         <Collapsible title={KIND_NAMES.machine} count={catalog.machines.length} storageKey="machine" forceOpen={query !== ''}>
-          {machines.length === 0 && <p className="hint">Aggiungi con il + le macchine della tua palestra: sotto ognuna trovi gli esercizi che ci fai.</p>}
+          {machines.length === 0 && <p className="hint">Start with the + button: add the machines of your gym, then the exercises you do on each one.</p>}
           <ul className="cards">
             {catalog.machines.map((item) => (
               <li key={item.machine.id}>
@@ -59,7 +59,7 @@ export function ExerciseList() {
 }
 
 function MachineEntry({ machine, exercises, forceOpen }: MachineItem & { forceOpen: boolean }) {
-  const to = `/macchinari/${machine.id}`
+  const to = `/machines/${machine.id}`
   return (
     <MachineCard machine={machine} count={exercises.length} to={to} forceOpen={forceOpen}>
       {exercises.map((exercise) => (
@@ -71,7 +71,7 @@ function MachineEntry({ machine, exercises, forceOpen }: MachineItem & { forceOp
 
 type LinkProps = { exercise: Exercise; to?: string; detail: string }
 
-export function ExerciseLink({ exercise, to = `/esercizi/${exercise.id}`, detail }: LinkProps) {
+export function ExerciseLink({ exercise, to = `/exercises/${exercise.id}`, detail }: LinkProps) {
   return (
     <Link className="row" to={to}>
       {!isPlainCardio(exercise) && <BodyFigure targets={exercise.muscles} width={62} />}

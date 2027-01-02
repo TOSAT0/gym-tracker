@@ -17,14 +17,14 @@ export function WorkoutEditor() {
   const workouts = useList(db.workouts)
   if (!workouts) return null
   const workout = workouts.find((candidate) => candidate.id === id && isFinished(candidate))
-  return workout ? <WorkoutForm workout={workout} /> : <Navigate to="/storico" replace />
+  return workout ? <WorkoutForm workout={workout} /> : <Navigate to="/history" replace />
 }
 
 function WorkoutForm({ workout }: { workout: Workout }) {
-  const goBack = useGoBack(`/storico/${workout.id}`)
+  const goBack = useGoBack(`/history/${workout.id}`)
   const [entries, setEntries] = useState(workout.entries)
   const [deleting, setDeleting] = useState(false)
-  const exit = useUnsavedChanges(entries !== workout.entries, `/storico/${workout.id}/modifica`)
+  const exit = useUnsavedChanges(entries !== workout.entries, `/history/${workout.id}/edit`)
   const left = entries.flatMap(({ sets }) => sets).filter(({ result }) => result !== null).length
 
   const change = (entryId: string, index: number, result: LoggedSet['result']) =>
@@ -39,7 +39,7 @@ function WorkoutForm({ workout }: { workout: Workout }) {
 
   async function confirmDelete() {
     exit.allowExit()
-    // Salta anche la pagina dell'allenamento, che non esiste più.
+    // Also skips the workout page, which no longer exists.
     goBack(2)
     await remove(db.workouts, workout.id)
   }
@@ -54,7 +54,7 @@ function WorkoutForm({ workout }: { workout: Workout }) {
         }}
         saveButton={
           <Button type="submit" form="workout-form">
-            Salva
+            Save
           </Button>
         }
       >
@@ -67,22 +67,22 @@ function WorkoutForm({ workout }: { workout: Workout }) {
                   <h2>{entry.exerciseName}</h2>
                   <ul className="sets">
                     {done.map(({ index, result }, position) => {
-                      const name = `${entry.exerciseName}, serie ${position + 1}`
+                      const name = `${entry.exerciseName}, set ${position + 1}`
                       return (
                         <li key={index} className="set set-row planned">
                           <span className="set-number">{position + 1}</span>
                           <div className="planned-values">
                             {result.seconds !== null && (
-                              <TimeStepper label={`Durata ${name}`} min={1} value={result.seconds} onChange={(seconds) => change(entry.id, index, { ...result, seconds })} />
+                              <TimeStepper label={`Duration ${name}`} min={1} value={result.seconds} onChange={(seconds) => change(entry.id, index, { ...result, seconds })} />
                             )}
                             {result.reps !== null && (
-                              <NumberBox label={`Ripetizioni ${name}`} integer min={0} value={result.reps} onChange={(reps) => change(entry.id, index, { ...result, reps })} />
+                              <NumberBox label={`Reps ${name}`} integer min={0} value={result.reps} onChange={(reps) => change(entry.id, index, { ...result, reps })} />
                             )}
                             <span>x</span>
-                            <NumberBox label={`Carico ${name}`} min={0} value={result.load} onChange={(load) => change(entry.id, index, { ...result, load })} />
+                            <NumberBox label={`Load ${name}`} min={0} value={result.load} onChange={(load) => change(entry.id, index, { ...result, load })} />
                             <span>kg</span>
                           </div>
-                          <button type="button" className="remove-set" aria-label={`Togli ${name}`} disabled={left === 1} onClick={() => change(entry.id, index, null)}>
+                          <button type="button" className="remove-set" aria-label={`Remove ${name}`} disabled={left === 1} onClick={() => change(entry.id, index, null)}>
                             <CloseIcon />
                           </button>
                         </li>
@@ -94,15 +94,15 @@ function WorkoutForm({ workout }: { workout: Workout }) {
             )
           })}
           <button type="button" className="text-button" onClick={() => setDeleting(true)}>
-            Elimina allenamento
+            Delete workout
           </button>
         </form>
       </EditingScreen>
       {deleting && (
         <ConfirmDialog
-          title="Eliminare l’allenamento?"
-          text="Sparirà dallo storico, con le sue serie e i suoi carichi."
-          confirm="Elimina"
+          title="Delete the workout?"
+          text="It will disappear from your history, with its sets and loads."
+          confirm="Delete"
           onConfirm={confirmDelete}
           onCancel={() => setDeleting(false)}
         />

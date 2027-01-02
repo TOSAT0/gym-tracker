@@ -14,12 +14,12 @@ type Props = {
   name: string
   muscles: MuscleTarget[]
   onChange: (muscles: MuscleTarget[]) => void
-  /** Indirizzo del modulo che contiene i muscoli. */
+  /** Path of the form that contains the muscles. */
   base: string
   children: ReactNode
 }
 
-/** Un modulo di esercizio con le sue schermate per i muscoli. */
+/** An exercise form with its muscle screens. */
 export function MuscleRoutes({ name, muscles, onChange, base, children }: Props) {
   const goBack = useGoBack(base)
   const drop = (muscle: MuscleId) => onChange(muscles.filter((target) => target.muscle !== muscle))
@@ -29,15 +29,15 @@ export function MuscleRoutes({ name, muscles, onChange, base, children }: Props)
     <Routes>
       <Route index element={children} />
       <Route
-        path="muscoli"
+        path="muscles"
         element={
-          <Screen title="Muscoli" subtitle={name} onBack={() => goBack()} footer={<Button onClick={() => goBack()}>Fatto</Button>}>
-            <MuscleLevels muscles={muscles} onChange={onChange} base={`${base}/muscoli`} />
+          <Screen title="Muscles" subtitle={name} onBack={() => goBack()} footer={<Button onClick={() => goBack()}>Done</Button>}>
+            <MuscleLevels muscles={muscles} onChange={onChange} base={`${base}/muscles`} />
           </Screen>
         }
       />
-      <Route path="muscoli/aggiungi" element={<MusclePicker name={name} muscles={muscles} onToggle={(muscle, on) => (on ? add(muscle) : drop(muscle))} fallback={base} />} />
-      <Route path="muscoli/:muscle" element={<MuscleDetail name={name} muscles={muscles} onChange={replace} onRemove={drop} fallback={base} />} />
+      <Route path="muscles/add" element={<MusclePicker name={name} muscles={muscles} onToggle={(muscle, on) => (on ? add(muscle) : drop(muscle))} fallback={base} />} />
+      <Route path="muscles/:muscle" element={<MuscleDetail name={name} muscles={muscles} onChange={replace} onRemove={drop} fallback={base} />} />
     </Routes>
   )
 }

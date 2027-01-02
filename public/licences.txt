@@ -1,0 +1,20 @@
+Muscle figure
+
+Muscle map: Humanome (humanome.co), from Z-Anatomy and BodyParts3D, CC BY-SA 4.0
+https://humanome.co/muscle-map
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: rounded outlines, some minor muscles merged or removed, chest split to
+obtain the lower part, traps split to obtain the rhomboids, colours of the app.
+The modified drawing, in src/components/bodyShapes.ts, stays under the same
+licence.
+
+Icons
+
+Material Symbols, Google, Apache License 2.0
+https://github.com/google/material-design-icons
+
+Fonts
+
+Roboto, Google Sans Flex and Figtree, SIL Open Font License 1.1
+https://openfontlicense.org

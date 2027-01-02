@@ -10,7 +10,7 @@ function setPending(event: InstallPromptEvent | null) {
   listeners.forEach((notify) => notify())
 }
 
-// Il browser invia l'evento una volta sola, anche prima che la pagina sia pronta.
+// The browser sends the event only once, even before the page is ready.
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault()
   setPending(event as InstallPromptEvent)

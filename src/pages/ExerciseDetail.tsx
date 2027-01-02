@@ -8,12 +8,12 @@ import { useList } from '../lib/useData'
 
 export function ExerciseDetail() {
   const { id } = useParams()
-  const goBack = useGoBack('/esercizi')
+  const goBack = useGoBack('/exercises')
   const machines = useList(db.machines)
   const exercises = useList(db.exercises)
   if (!machines || !exercises) return null
   const exercise = exercises.find((candidate) => candidate.id === id)
-  if (!exercise) return <Navigate to="/esercizi" replace />
+  if (!exercise) return <Navigate to="/exercises" replace />
   const machine = machines.find((candidate) => candidate.id === exercise.machineId)
 
   return (
@@ -23,10 +23,10 @@ export function ExerciseDetail() {
       footer={
         <>
           <Link className="button button-secondary" to={trendPath(exercise.id, exercise.machineId)}>
-            Andamento
+            Trend
           </Link>
-          <Link className="button button-secondary" to={`/esercizi/${exercise.id}/modifica`}>
-            Modifica
+          <Link className="button button-secondary" to={`/exercises/${exercise.id}/edit`}>
+            Edit
           </Link>
         </>
       }

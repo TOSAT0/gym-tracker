@@ -5,7 +5,7 @@ import { Button } from './Button'
 
 type Props = {
   label: string
-  /** Password da scegliere, non da ricordare. */
+  /** Password to choose, not to recall. */
   isNew: boolean
   confirm: string
   onSubmit: (password: string) => Promise<void>
@@ -13,13 +13,13 @@ type Props = {
 
 function messageOf(error: unknown): string {
   if (error instanceof RemoteError) {
-    if (error.problem === 'offline') return 'Serve la rete. Controlla la connessione e riprova.'
-    if (error.status === 403) return 'La password non è giusta.'
-    if (error.status === 429) return 'Troppi tentativi. Riprova tra un quarto d’ora.'
-    if (error.status === 409) return 'La password è già stata scelta. Torna indietro e riapri la pagina.'
-    if (error.status === 401) return 'Questo telefono non è più collegato.'
+    if (error.problem === 'offline') return 'You need to be online. Check the connection and try again.'
+    if (error.status === 403) return 'Wrong password.'
+    if (error.status === 429) return 'Too many attempts. Try again in a quarter of an hour.'
+    if (error.status === 409) return 'The password has already been chosen. Go back and reopen this page.'
+    if (error.status === 401) return 'This phone is no longer linked.'
   }
-  return 'Qualcosa non ha funzionato. Riprova.'
+  return 'Something went wrong. Try again.'
 }
 
 export function PasswordForm({ label, isNew, confirm, onSubmit }: Props) {
@@ -31,7 +31,7 @@ export function PasswordForm({ label, isNew, confirm, onSubmit }: Props) {
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (password.length < MIN_PASSWORD) {
-      setProblem(isNew ? `Servono almeno ${MIN_PASSWORD} caratteri.` : 'La password non è giusta.')
+      setProblem(isNew ? `Use at least ${MIN_PASSWORD} characters.` : 'Wrong password.')
       return
     }
     setSending(true)
@@ -59,7 +59,7 @@ export function PasswordForm({ label, isNew, confirm, onSubmit }: Props) {
         />
       </label>
       <label className="check-line">
-        <span>Mostra la password</span>
+        <span>Show password</span>
         <input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} />
       </label>
       {problem && (
@@ -68,7 +68,7 @@ export function PasswordForm({ label, isNew, confirm, onSubmit }: Props) {
         </p>
       )}
       <Button type="submit" disabled={sending}>
-        {sending ? 'Un momento…' : confirm}
+        {sending ? 'One moment…' : confirm}
       </Button>
     </form>
   )

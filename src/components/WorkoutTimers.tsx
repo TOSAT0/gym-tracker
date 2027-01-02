@@ -4,10 +4,10 @@ import { signal, unlockSound } from '../lib/alert'
 import { useActiveWorkout } from '../lib/useWorkout'
 import { endRest, sessionOf, stopTimer } from '../rules/session'
 
-/** Oltre questo ritardo l'avviso non serve più: l'app era sospesa. */
+/** Past this delay the alert is no longer useful: the app was suspended. */
 const MAX_DELAY = 5000
 
-/** Avvisa e va avanti a fine pausa o a fine serie a tempo, qualunque schermata sia aperta. */
+/** Alerts and moves on at the end of a rest or a timed set, whatever screen is open. */
 export function WorkoutTimers() {
   const workout = useActiveWorkout()
   const active = Boolean(workout)

@@ -1,0 +1,356 @@
+:root[data-style='native'] {
+  --font: Roboto, system-ui, sans-serif;
+  --font-number: Roboto, system-ui, sans-serif;
+  --ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l5 5 9-10'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+/* :where adds no weight to the selectors. */
+:where([data-style='native']) {
+  body,
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+  h1 {
+    font-weight: 400;
+  }
+  h1.small {
+    font-weight: 400;
+  }
+  h2 {
+    font-weight: 500;
+  }
+  .sheet h2 {
+    font-weight: 400;
+  }
+  .screen-header:has(> .icon-button:first-child) {
+    padding-left: 4px;
+  }
+  .screen-title p {
+    letter-spacing: 0.01em;
+  }
+  .screen-header .text-button {
+    font-weight: 500;
+    padding: 0 12px;
+  }
+  .row-text {
+    gap: 2px;
+  }
+  .row-text strong {
+    font-weight: 400;
+  }
+  .rows {
+    margin: 0 -16px;
+  }
+  .rows > li {
+    border: 0;
+  }
+  .rows .row {
+    padding: 10px 16px;
+  }
+  .rows > li:not(:has(> a.row)):not(.row) {
+    padding: 0;
+  }
+  .rows > li.row {
+    padding: 10px 16px;
+  }
+  .small-button {
+    border-radius: 24px;
+    padding: 0 20px;
+    font-weight: 500;
+  }
+  .button {
+    border-radius: 28px;
+    font-weight: 500;
+  }
+  .version,
+  .credit {
+    letter-spacing: 0.01em;
+  }
+  .nav-link {
+    font-weight: 500;
+    gap: 4px;
+  }
+  .nav-link.active {
+    font-weight: 700;
+  }
+  .search {
+    border-radius: 28px;
+    padding: 0 20px;
+  }
+  .cards {
+    gap: 8px;
+  }
+  .cards > li {
+    border-radius: 12px;
+    padding: 0 16px;
+  }
+  .expand {
+    margin-right: -16px;
+    padding: 0 16px;
+    border-radius: 12px;
+  }
+  .section-toggle {
+    font-weight: 500;
+  }
+  .section-toggle > svg {
+    margin-right: 16px;
+  }
+  .machine-exercises > .row {
+    border: 0;
+  }
+  .tabs {
+    border-radius: 24px;
+    padding: 4px;
+  }
+  .tabs > * {
+    border-radius: 20px !important;
+    font-weight: 500;
+  }
+  .chips > :is(button, a) {
+    border-radius: 8px;
+    background: var(--surface);
+    font-weight: 500;
+    padding: 0 16px;
+  }
+  .chips > :is(button, a)[aria-pressed='true'] {
+    background: var(--selected);
+    padding-left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chips > :is(button, a)[aria-pressed='true']::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: var(--text);
+    -webkit-mask: var(--ok);
+    mask: var(--ok);
+  }
+
+  .field {
+    position: relative;
+    font-size: 12px;
+  }
+  .field > span {
+    position: absolute;
+    left: 16px;
+    top: 9px;
+    z-index: 1;
+  }
+  .field input,
+  .field textarea {
+    min-height: 60px;
+    padding: 24px 16px 6px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+  .field textarea {
+    padding-top: 28px;
+    min-height: 84px;
+  }
+  .setting {
+    align-items: center;
+  }
+  .muscles-card,
+  .check-line,
+  .rest-line,
+  .trend,
+  .next-step {
+    border-radius: 12px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .change {
+    font-weight: 500;
+  }
+  .stepper button {
+    border-radius: 22px;
+  }
+  .stepper input,
+  .stepper output {
+    font-weight: 500;
+  }
+  .rest-line {
+    gap: 8px;
+  }
+  .exercise-now {
+    gap: 14px;
+  }
+  .exercise-now strong {
+    font-weight: 500;
+  }
+  .exercise-now .text-button {
+    font-weight: 500;
+  }
+  .sets {
+    gap: 8px;
+  }
+  .set {
+    border-radius: 12px;
+  }
+  .set-row {
+    padding: 0 12px 0 16px;
+  }
+  .set-values strong,
+  .planned-values {
+    font-weight: 500;
+  }
+  .set-number {
+    font-weight: 500;
+  }
+  .add-set {
+    font-weight: 500;
+    padding: 0 26px 0 42px;
+  }
+  .group-head button {
+    font-weight: 500;
+  }
+  .workout-bar-time {
+    font-weight: 400;
+    min-width: 92px;
+  }
+  .workout-bar-main {
+    gap: 12px;
+    padding-left: 16px;
+  }
+  .workout-bar-main strong {
+    font-weight: 500;
+  }
+  .workout-bar > div:first-child {
+    padding-right: 16px;
+  }
+  .workout-bar-left {
+    height: 4px;
+  }
+  .exercise-nav > * {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .exercise-nav strong {
+    font-weight: 500;
+  }
+  .day strong {
+    font-weight: 400;
+  }
+  .best {
+    font-weight: 500;
+  }
+  .next-step strong,
+  .trend figcaption strong {
+    font-weight: 400;
+  }
+  .trend .load {
+    font-weight: 500;
+  }
+  .group:has(.rows) {
+    gap: 4px;
+  }
+  .cards .machine-exercises > .row {
+    border: 0;
+  }
+  .levels {
+    gap: 8px;
+  }
+  .levels button {
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  .muscle-edit > div:first-child strong,
+  .muscle-line strong {
+    font-weight: 500;
+  }
+  .muscle-edit > div:first-child .text-button {
+    font-weight: 500;
+  }
+  .rows > li.muscle-edit {
+    padding: 8px 16px 12px;
+  }
+  .rows > li.muscle-line {
+    padding: 0 16px;
+  }
+  .option-card,
+  .card,
+  .totals > div,
+  .settings > div {
+    border-radius: 12px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .option-cards {
+    gap: 8px;
+  }
+  .totals {
+    gap: 8px;
+  }
+  .totals dd,
+  .settings dd {
+    font-weight: 500;
+  }
+  .set-editor .stepper button,
+  .big-value .stepper button {
+    border-radius: 28px;
+  }
+  .set-editor .stepper input,
+  .set-editor .stepper output,
+  .big-value .stepper input {
+    font-weight: 400;
+  }
+  .sets-summary strong {
+    font-weight: 500;
+  }
+  .muscle-totals strong {
+    font-weight: 500;
+  }
+  .muscle-average strong {
+    font-weight: 400;
+  }
+  .index-head strong {
+    font-weight: 500;
+  }
+  .warmup-list strong {
+    font-weight: 500;
+  }
+  .pick {
+    border-radius: 24px;
+  }
+  .periods button {
+    padding: 0 13px;
+  }
+  .periods button[aria-pressed='true'] {
+    padding-left: 10px;
+    gap: 5px;
+  }
+  .periods {
+    gap: 6px;
+  }
+  .periods button[aria-pressed='true']::before {
+    width: 16px;
+    height: 16px;
+  }
+  .dialog h2 {
+    font-weight: 400;
+  }
+  .drag-handle {
+    margin-left: 4px;
+    width: 44px;
+  }
+  .sortable .row {
+    padding-left: 4px;
+  }
+  .rows > li.muscle-edit {
+    padding: 8px 16px 12px !important;
+  }
+  .rows > li.muscle-line {
+    padding: 0 16px !important;
+  }
+  .rows > li.head {
+    padding: 8px 16px !important;
+  }
+  .field select {
+    min-height: 60px;
+    padding: 24px 44px 6px 12px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+}

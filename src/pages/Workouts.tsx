@@ -13,6 +13,7 @@ import { VERSION_TEXT } from '../lib/updates'
 import { useList } from '../lib/useData'
 import { estimateDuration } from '../rules/duration'
 import { doneCount, lastDoneByPlan } from '../rules/session'
+import { LOCALE } from '../lib/text'
 
 export function Workouts() {
   const plans = useList(db.plans)
@@ -29,51 +30,51 @@ export function Workouts() {
   async function startFree() {
     unlockSound()
     await begin(null)
-    void navigate('/allenamento')
+    void navigate('/workout')
   }
 
   return (
     <Screen
-      title="Allenamenti"
+      title="Workouts"
       action={
-        <Link className="icon-button" to="/impostazioni" aria-label="Impostazioni">
+        <Link className="icon-button" to="/settings" aria-label="Settings">
           <SettingsIcon />
         </Link>
       }
     >
       <InstallCard />
       {active && <ActiveCard workout={active} />}
-      {plans.length === 0 && <EmptyState title="Nessuna scheda" text="Crea la prima: scegli gli esercizi, le serie e le pause." />}
+      {plans.length === 0 && <EmptyState title="No plans yet" text="Add your machines and exercises in the Exercises section, then create a plan with sets and rests." />}
       {sorted.length > 0 && (
         <section className="group">
-          <h2>Le tue schede</h2>
+          <h2>Your plans</h2>
           <ul className="rows">
             {sorted.map((plan) => (
               <li key={plan.id}>
-                <Link className="row" to={`/schede/${plan.id}`}>
+                <Link className="row" to={`/plans/${plan.id}`}>
                   <span className="row-text">
                     <strong>{plan.name}</strong>
                     <span>{planSummary(itemsOf(plan).length, estimateDuration(itemsOf(plan)))}</span>
-                    {lastDone.has(plan.id) && <span>Ultima volta: {new Date(lastDone.get(plan.id)!).toLocaleDateString('it', { day: 'numeric', month: 'long' })}</span>}
+                    {lastDone.has(plan.id) && <span>Last time: {new Date(lastDone.get(plan.id)!).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' })}</span>}
                   </span>
-                  <span className="small-button">Apri</span>
+                  <span className="small-button">Open</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
       )}
-      <Link className="button button-secondary" to="/schede/nuova">
+      <Link className="button button-secondary" to="/plans/new">
         <PlusIcon />
-        Nuova scheda
+        New plan
       </Link>
       {!active && (
         <Button variant="secondary" onClick={startFree}>
-          Allenamento libero
+          Free workout
         </Button>
       )}
       <p className="version">{VERSION_TEXT}</p>
-      <p className="credit">Figura dei muscoli: Humanome (humanome.co), da Z-Anatomy e BodyParts3D, CC BY-SA 4.0, modificata</p>
+      <p className="credit">Muscle figure: Humanome (humanome.co), from Z-Anatomy and BodyParts3D, CC BY-SA 4.0, modified</p>
     </Screen>
   )
 }
@@ -84,13 +85,13 @@ function ActiveCard({ workout }: { workout: Workout }) {
     <section className="main-card">
       <div>
         <h2>{workout.name}</h2>
-        <span>Allenamento in corso</span>
+        <span>Workout in progress</span>
         <span>
-          {doneCount(sets)} serie su {sets.length}
+          Sets done: {doneCount(sets)} of {sets.length}
         </span>
       </div>
-      <Link className="button" to="/allenamento">
-        Riprendi
+      <Link className="button" to="/workout">
+        Resume
       </Link>
     </section>
   )

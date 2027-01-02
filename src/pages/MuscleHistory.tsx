@@ -12,20 +12,23 @@ import { formatDecimal } from '../lib/text'
 import { useList } from '../lib/useData'
 import { makeTarget } from '../rules/activation'
 import { finishedWorkouts, trainedExercises } from '../rules/history'
-import { inPeriod, muscleBars, setsFor, weeklySets, weeksIn } from '../rules/periods'
+import { goalsFrom } from '../rules/goals'
+import { barGoal, inPeriod, muscleBars, setsFor, weeklySets, weeksIn } from '../rules/periods'
 
 export function MuscleHistory() {
   const params = useParams()
   const muscle = MUSCLE_IDS.find((id) => id === params.muscle)
-  const goBack = useGoBack('/storico?vista=muscoli')
+  const goBack = useGoBack('/history?view=muscles')
   const [period, setPeriod] = usePeriod()
   const all = useList(db.workouts)
   const exercises = useList(db.exercises)
   const machines = useList(db.machines)
-  if (!muscle) return <Navigate to="/storico" replace />
-  if (!all || !exercises || !machines) return null
+  if (!muscle) return <Navigate to="/history" replace />
+  const chosenGoals = useList(db.goals)
+  if (!all || !exercises || !machines || !chosenGoals) return null
 
   const now = Date.now()
+  const goal = goalsFrom(chosenGoals)[muscle]
   const finished = finishedWorkouts(all)
   const workouts = inPeriod(finished, period, now)
   const average = weeklySets(workouts, weeksIn(finished, period, now)).find((total) => total.muscle === muscle)?.sets ?? 0
@@ -36,19 +39,20 @@ export function MuscleHistory() {
     .toSorted((a, b) => b.sets - a.sets)
 
   return (
-    <Screen title={muscleInfo(muscle).name} subtitle="Serie svolte" onBack={() => goBack()}>
+    <Screen title={muscleInfo(muscle).name} subtitle="Sets done" onBack={() => goBack()}>
       <PeriodChoice value={period} onChange={setPeriod} />
       <div className="muscle-average">
         <BodyFigure targets={[makeTarget(muscle, 'high')]} width={120} />
         <div>
-          <strong>{formatDecimal(average)} serie</strong>
-          <span>{period === 7 ? 'negli ultimi 7 giorni' : 'a settimana, in media'}</span>
+          <strong>{formatDecimal(average)} {average === 1 ? 'set' : 'sets'}</strong>
+          <span>{period === 7 ? 'in the last 7 days' : 'a week, on average'}</span>
+          <span>Goal: {goal} a week</span>
         </div>
       </div>
-      <MuscleBars key={period} bars={muscleBars(finished, muscle, period, now)} period={period} />
+      <MuscleBars key={period} bars={muscleBars(finished, muscle, period, now)} period={period} goal={barGoal(goal, period)} />
       <section className="group">
-        <h2>Da quali esercizi</h2>
-        {sources.length === 0 && <p className="hint">In questo periodo nessuno.</p>}
+        <h2>From which exercises</h2>
+        {sources.length === 0 && <p className="hint">None in this period.</p>}
         <ul className="rows">
           {sources.map(({ exerciseId, machineId, name, sets }) => {
             const exercise = exercises.find(({ id }) => id === exerciseId)
@@ -59,7 +63,7 @@ export function MuscleHistory() {
                     <strong>{name}</strong>
                     {exercise && <span>{placeName(exercise, machines.find(({ id }) => id === machineId))}</span>}
                   </span>
-                  <span className="best">{formatDecimal(sets)} serie</span>
+                  <span className="best">{formatDecimal(sets)} {sets === 1 ? 'set' : 'sets'}</span>
                   <NextIcon />
                 </Link>
               </li>

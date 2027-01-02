@@ -7,7 +7,7 @@ export type PlanDraft = Draft<Plan>
 
 type Target = Pick<PlannedSet, 'target' | 'targetMax'>
 
-/** Valori di partenza di una serie. */
+/** Starting values of a set. */
 export const DEFAULT_TARGET: Record<Mode, Target> = { reps: { target: 8, targetMax: 10 }, time: { target: 45 } }
 
 const CARDIO_SECONDS = 15 * 60
@@ -26,7 +26,7 @@ export function newItem({ id, equipment, timeOnly }: Exercise): PlanItem {
   }
 }
 
-/** Passa a tempo un esercizio che si misura solo così. I secondi già scelti restano. */
+/** Switches to time an exercise that can only be timed. Seconds already chosen are kept. */
 export const toTimeOnly = (item: PlanItem): PlanItem => ({
   ...item,
   mode: 'time',
@@ -35,7 +35,7 @@ export const toTimeOnly = (item: PlanItem): PlanItem => ({
 })
 
 export function copyPlan({ name, items }: Plan): PlanDraft {
-  return { name: `${name}, copia`, items: items.map((item) => ({ ...item, id: crypto.randomUUID() })) }
+  return { name: `${name}, copy`, items: items.map((item) => ({ ...item, id: crypto.randomUUID() })) }
 }
 
 export function moveItem<T>(items: T[], from: number, to: number): T[] {
@@ -43,36 +43,36 @@ export function moveItem<T>(items: T[], from: number, to: number): T[] {
   return moved === undefined ? items : items.toSpliced(from, 1).toSpliced(to, 0, moved)
 }
 
-/** Passo dei pulsanti per le durate: più lungo è il tempo, più è ampio. */
+/** Step of the buttons for durations: the longer the time, the larger the step. */
 export const timeStep = (seconds: number) => (seconds < 60 ? 5 : seconds < 300 ? 15 : 60)
 
-/** Un solo valore se le serie sono tutte uguali. */
+/** A single value if all sets are the same. */
 const compact = (values: string[], separator: string) => (new Set(values).size === 1 ? values[0]! : values.join(separator))
 
-/** Ripetizioni di una serie: un numero o un intervallo, come 6-10. */
+/** Reps of a set: a number or a range, like 6-10. */
 export const formatReps = ({ target, targetMax }: PlannedSet) => (targetMax === undefined || targetMax <= target ? String(target) : `${target}-${targetMax}`)
 
-/** Una serie in breve, come "10 x 50". Se è fatta valgono i valori ottenuti, altrimenti quelli previsti. */
+/** A set in short, like "10 x 50". If done it shows the values achieved, otherwise the planned ones. */
 export function setText({ mode }: { mode: Mode }, set: LoggedSet, unit = false): string {
   const { result } = set
   const load = result?.load ?? set.load
   const reps = result ? result.reps : mode === 'reps' ? formatReps(set) : null
   const amount = mode === 'time' ? formatClock(result?.seconds ?? set.target) : String(reps ?? '')
-  const kg = load > 0 ? ` x ${formatDecimal(load)}${unit ? ' kg' : ''}` : mode === 'reps' ? ' rip.' : ''
-  return `${amount}${kg}${mode === 'time' && reps ? `, ${reps} rip.` : ''}`
+  const kg = load > 0 ? ` x ${formatDecimal(load)}${unit ? ' kg' : ''}` : mode === 'reps' ? ' reps' : ''
+  return `${amount}${kg}${mode === 'time' && reps ? `, ${reps} reps` : ''}`
 }
 
-/** Le serie fatte in una riga, come "8, 8, 7 x 50 kg". */
+/** Sets done in one line, like "8, 8, 7 x 50 kg". */
 export function doneSummary(entry: { mode: Mode }, sets: LoggedSet[]): string {
   const loads = new Set(sets.map(({ result }) => result?.load))
   if (entry.mode === 'time' || loads.size !== 1) return sets.map((set) => setText(entry, set, true)).join(', ')
   const load = [...loads][0] ?? 0
-  return `${sets.map(({ result }) => result?.reps).join(', ')}${load > 0 ? ` x ${formatDecimal(load)} kg` : ' rip.'}`
+  return `${sets.map(({ result }) => result?.reps).join(', ')}${load > 0 ? ` x ${formatDecimal(load)} kg` : ' reps'}`
 }
 
 const RANGE_WIDTH = 2
 
-/** Passa da un numero a un intervallo e viceversa. Il numero singolo è l'obiettivo, quindi il massimo dell'intervallo. */
+/** Switches between a number and a range. The single number is the goal, so it is the top of the range. */
 export function withRange(sets: PlannedSet[], range: boolean): PlannedSet[] {
   return sets.map(({ targetMax, ...set }) => {
     if (!range) return { ...set, target: targetMax ?? set.target }
@@ -80,7 +80,7 @@ export function withRange(sets: PlannedSet[], range: boolean): PlannedSet[] {
   })
 }
 
-/** Intervallo con il minimo sotto il massimo: si sposta il valore che non è stato scritto. */
+/** Range with its bottom below its top: the value that was not typed moves. */
 export function orderedRange({ target, targetMax = target }: PlannedSet, written: 'min' | 'max'): Target {
   if (target < targetMax) return { target, targetMax }
   return written === 'min' ? { target, targetMax: target + RANGE_WIDTH } : { target: Math.max(1, targetMax - RANGE_WIDTH), targetMax }
@@ -88,26 +88,26 @@ export function orderedRange({ target, targetMax = target }: PlannedSet, written
 
 export function targetSummary({ mode, sets }: PlanItem): string {
   if (mode === 'time') return compact(sets.map(({ target }) => formatClock(target)), ', ')
-  return `${compact(sets.map(formatReps), ', ')} rip.`
+  return `${compact(sets.map(formatReps), ', ')} reps`
 }
 
-/** Vuoto se nessuna serie ha un carico. */
+/** Empty if no set has a load. */
 export function loadSummary({ sets }: PlanItem): string {
   if (sets.every(({ load }) => load === 0)) return ''
   return `${compact(sets.map(({ load }) => formatDecimal(load)), ' / ')} kg`
 }
 
 export function planSummary(count: number, seconds: number): string {
-  if (count === 0) return 'Nessun esercizio'
+  if (count === 0) return 'No exercises'
   const minutes = Math.max(5, Math.round(seconds / 300) * 5)
-  return `${count} ${count === 1 ? 'esercizio' : 'esercizi'}, circa ${minutes} minuti`
+  return `${count} ${count === 1 ? 'exercise' : 'exercises'}, about ${minutes} minutes`
 }
 
-/** Frase da mostrare prima di eliminare esercizi che compaiono in qualche scheda. */
+/** Sentence shown before deleting exercises used in some plan. */
 export function usedInPlans(plans: Plan[], exerciseIds: string[]): string {
   const names = plans.filter(({ items }) => items.some(({ exerciseId }) => exerciseIds.includes(exerciseId))).map(({ name }) => name)
-  return names.length === 0 ? '' : `Sparirà anche dalle schede: ${names.join(', ')}.`
+  return names.length === 0 ? '' : `It will also disappear from these plans: ${names.join(', ')}.`
 }
 
-/** Valore più alto di un allenamento, come "60 kg", "1:15" o "12 rip.". */
-export const formatBest = (value: number, measure: Measure) => (measure === 'seconds' ? formatClock(value) : `${formatDecimal(value)} ${measure === 'load' ? 'kg' : 'rip.'}`)
+/** Top value of a workout, like "60 kg", "1:15" or "12 reps". */
+export const formatBest = (value: number, measure: Measure) => (measure === 'seconds' ? formatClock(value) : `${formatDecimal(value)} ${measure === 'load' ? 'kg' : 'reps'}`)

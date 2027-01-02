@@ -4,10 +4,10 @@ import { db } from '../data/db'
 import * as remote from '../data/remote'
 import { link, pending, readLink, syncDb, synchronize, unlink } from '../data/sync'
 
-/** "expired": il telefono era collegato, ma serve di nuovo la password. */
+/** "expired": the phone was linked, but the password is needed again. */
 type State = { linked: boolean | null; lastAt: number | null; phase: 'idle' | 'working' | remote.RemoteProblem }
 
-/** Attesa dopo una modifica, per inviarne insieme più di una. */
+/** Wait after a change, to send several together. */
 const DELAY = 3000
 const RETRY = 60_000
 
@@ -26,7 +26,7 @@ const subscribe = (listener: () => void) => {
 
 export const useOnlineCopy = () => useSyncExternalStore(subscribe, () => state)
 
-/** Elementi cambiati sul telefono e non ancora inviati. */
+/** Items changed on the phone and not sent yet. */
 export function usePending(): number {
   const [total, setTotal] = useState(0)
   useEffect(() => {
@@ -45,7 +45,7 @@ function plan(delay: number) {
 
 let running: Promise<void> | undefined
 
-/** Allinea il telefono e i dati online. Se una copia è già in corso aspetta quella. */
+/** Aligns the phone and the online data. If a copy is already running, waits for it. */
 export function copyNow(): Promise<void> {
   running ??= copy().finally(() => {
     running = undefined
@@ -59,7 +59,7 @@ async function copy(): Promise<void> {
   if (!current) return
   change({ linked: true, phase: 'working' })
   try {
-    // Con l'app aperta in due finestre lavora una alla volta.
+    // With the app open in two windows, only one works at a time.
     await navigator.locks.request('copia-online', () => synchronize(db, syncDb, remote.remoteOf(current.token)))
     change({ phase: 'idle', lastAt: (await readLink(syncDb))?.lastAt ?? null })
   } catch (error) {
@@ -74,7 +74,7 @@ async function copy(): Promise<void> {
   }
 }
 
-/** Copia all'avvio, quando torna la rete, quando l'app torna in primo piano e dopo ogni modifica. */
+/** Copies at start, when the network comes back, when the app returns to the foreground and after each change. */
 export async function keepCopied(): Promise<void> {
   const current = await readLink(syncDb)
   change({ linked: current !== undefined, lastAt: current?.lastAt ?? null })
@@ -99,7 +99,7 @@ export async function changePassword(password: string): Promise<void> {
   if (current) await remote.changePassword(current.token, password)
 }
 
-/** I dati restano sia sul telefono sia online. */
+/** The data stays both on the phone and online. */
 export async function disconnect(): Promise<void> {
   await running
   clearTimeout(timer)

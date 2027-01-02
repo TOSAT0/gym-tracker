@@ -27,14 +27,14 @@ export async function readRecords(request: Request, run: Run): Promise<Response>
   return Response.json(page)
 }
 
-/** Salva i record più recenti di quelli presenti. Un telefono con l'app non aggiornata non può scrivere. */
+/** Saves the records that are newer than the stored ones. A phone with an outdated app cannot write. */
 export async function writeRecords(request: Request, run: Run): Promise<Response> {
   if (!(await deviceOf(request, run))) return new Response(null, { status: 401 })
   const body = await readJson(request)
   const { version, records } = body ?? {}
   if (!Number.isInteger(version) || !Array.isArray(records) || !records.every(isRecord)) return new Response(null, { status: 400 })
   const [, , newest] = await run(
-    // Una scrittura alla volta: i numeri di revisione diventano visibili in ordine e nessuna lettura ne salta uno.
+    // One write at a time: revision numbers become visible in order and no read skips one.
     ['select pg_advisory_xact_lock(1)'],
     [
       `insert into records (kind, id, version, updated_at, data, revision)

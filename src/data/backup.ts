@@ -1,20 +1,26 @@
 import { Dexie } from 'dexie'
-import { GymDatabase } from './db'
-import type { Exercise, Machine, Plan, Stored, Workout } from './types'
+import { ADDED_TABLES, GymDatabase } from './db'
+import type { Exercise, Machine, Measure, MuscleGoal, Plan, Stored, Weighing, Workout } from './types'
 
 const APP = 'gym'
-const TABLES = ['machines', 'exercises', 'plans', 'workouts'] as const
+const TABLES = ['machines', 'exercises', 'plans', 'workouts', 'goals', 'weighings', 'measures'] as const
 
-/** Tutti i dati, compresi gli elementi segnati come eliminati. */
+/** Tables that did not exist yet in a given version. */
+const missingIn = (version: number) => (Object.keys(ADDED_TABLES) as (keyof typeof ADDED_TABLES)[]).filter((name) => version < ADDED_TABLES[name])
+
+/** All the data, including items marked as deleted. */
 export type Backup = {
   app: typeof APP
-  /** Versione del database da cui viene la copia. */
+  /** Database version the copy comes from. */
   version: number
   createdAt: number
   machines: Machine[]
   exercises: Exercise[]
   plans: Plan[]
   workouts: Workout[]
+  goals: MuscleGoal[]
+  weighings: Weighing[]
+  measures: Measure[]
 }
 
 export type BackupError = 'invalid' | 'newer'
@@ -28,12 +34,15 @@ export async function createBackup(database: GymDatabase, now: number): Promise<
     exercises: await database.exercises.toArray(),
     plans: await database.plans.toArray(),
     workouts: await database.workouts.toArray(),
+    goals: await database.goals.toArray(),
+    weighings: await database.weighings.toArray(),
+    measures: await database.measures.toArray(),
   }))
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 
-/** Legge il testo di una copia e la porta alla versione attuale del database. */
+/** Reads the text of a copy and brings it to the current database version. */
 export async function readBackup(text: string): Promise<Backup | BackupError> {
   let data: unknown
   try {
@@ -42,6 +51,7 @@ export async function readBackup(text: string): Promise<Backup | BackupError> {
     return 'invalid'
   }
   if (!isRecord(data) || data.app !== APP || !Number.isInteger(data.version) || typeof data.createdAt !== 'number') return 'invalid'
+  for (const name of missingIn(data.version as number)) data[name] = []
   const complete = TABLES.every((name) => {
     const rows = data[name]
     return Array.isArray(rows) && rows.every((row) => isRecord(row) && typeof row.id === 'string' && typeof row.updatedAt === 'number')
@@ -54,21 +64,26 @@ export async function readBackup(text: string): Promise<Backup | BackupError> {
   }
 }
 
-/** Passa da un database provvisorio, così una copia vecchia riceve gli stessi aggiornamenti dei dati sul telefono. */
+/** Goes through a temporary database, so an old copy gets the same updates as the data on the phone. */
 export async function upgradeBackup(backup: Backup): Promise<Backup | BackupError> {
-  const name = `copia-${crypto.randomUUID()}`
+  const name = `copy-${crypto.randomUUID()}`
   const current = new GymDatabase(name)
   if (backup.version > current.verno) return 'newer'
   const old = new Dexie(name)
+  const missing = missingIn(backup.version)
+  const added = Object.keys(ADDED_TABLES).filter((table) => !missing.some((absent) => absent === table))
   old.version(backup.version).stores({
     machines: 'id, updatedAt',
     exercises: 'id, updatedAt, machineId',
     plans: 'id, updatedAt',
     workouts: 'id, updatedAt, startedAt',
+    ...Object.fromEntries(added.map((table) => [table, 'id, updatedAt'])),
   })
   try {
-    for (const table of TABLES) await old.table(table).bulkAdd(backup[table])
+    for (const table of TABLES) if (!missing.some((absent) => absent === table)) await old.table(table).bulkAdd(backup[table])
     old.close()
+    // Online, these tables may already have data, next to the data of a version without them.
+    for (const table of missing) await current.table(table).bulkAdd(backup[table])
     return await createBackup(current, backup.createdAt)
   } finally {
     old.close()
@@ -77,8 +92,8 @@ export async function upgradeBackup(backup: Backup): Promise<Backup | BackupErro
 }
 
 /**
- * Sostituisce tutti i dati con quelli della copia. Se qualcosa non riesce restano quelli di prima.
- * Con la data di adesso il ripristino vale come una modifica, così prende il posto anche dei dati online.
+ * Replaces all the data with the copy's. If something fails, the previous data stays.
+ * With the current date the restore counts as a change, so it also replaces the online data.
  */
 export async function restoreBackup(database: GymDatabase, backup: Backup, now?: number): Promise<void> {
   await database.transaction('rw', database.tables, async () => {

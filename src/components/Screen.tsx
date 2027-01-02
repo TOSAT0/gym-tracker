@@ -5,14 +5,14 @@ import { BackIcon } from './icons'
 
 type Props = {
   title: string
-  subtitle?: string
-  /** Mostra la freccia per tornare indietro. */
+  subtitle?: ReactNode
+  /** Shows the back arrow. */
   onBack?: () => void
   action?: ReactNode
   footer?: ReactNode
-  /** Intestazione in evidenza, per le schermate di modifica. */
+  /** Highlighted header, for editing screens. */
   highlighted?: boolean
-  /** Distingue le pagine che si alternano allo stesso indirizzo: ognuna parte dall'inizio. */
+  /** Tells apart the pages that alternate at the same address: each one starts from the top. */
   page?: string
   children: ReactNode
 }
@@ -42,7 +42,7 @@ export function Screen({ title, subtitle, onBack, action, footer, highlighted, p
       <main className="screen" ref={main}>
         <header className={highlighted ? 'screen-header highlighted' : 'screen-header'}>
           {onBack && (
-            <button type="button" className="icon-button" aria-label="Indietro" onClick={onBack}>
+            <button type="button" className="icon-button" aria-label="Back" onClick={onBack}>
               <BackIcon />
             </button>
           )}
@@ -64,13 +64,13 @@ type EditingProps = { name: string; onCancel: () => void; saveButton: ReactNode;
 export function EditingScreen({ name, onCancel, saveButton, children }: EditingProps) {
   return (
     <Screen
-      title="Stai modificando"
-      subtitle={`${name}. Nulla cambia finché non tocchi Salva.`}
+      title="Editing"
+      subtitle={`${name}. Nothing changes until you tap Save.`}
       highlighted
       footer={
         <>
           <Button variant="secondary" onClick={onCancel}>
-            Annulla
+            Cancel
           </Button>
           {saveButton}
         </>

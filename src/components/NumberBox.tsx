@@ -7,11 +7,11 @@ type Props = {
   min: number
   integer?: boolean
   onChange: (value: number) => void
-  /** Chiamata quando si è finito di scrivere. */
+  /** Called when typing is finished. */
   onDone?: () => void
 }
 
-/** Numero da scrivere con la tastiera. */
+/** Number typed on the keyboard. */
 export function NumberBox({ label, value, min, integer = false, onChange, onDone }: Props) {
   const [text, setText] = useState<string | null>(null)
 

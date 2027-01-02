@@ -1,6 +1,8 @@
 import { type PointerEvent, useState } from 'react'
-import { count, formatDate, formatDecimal } from '../lib/text'
+import { formatDate, formatDecimal, LOCALE } from '../lib/text'
+import { goalLevel } from '../rules/goals'
 import type { Bar, Period } from '../rules/periods'
+import { GoalLegend, levelColor } from './GoalLegend'
 import { ticks } from './TrendChart'
 
 const WIDTH = 350
@@ -9,16 +11,16 @@ const RIGHT = 342
 const BASE = 136
 
 function nameOf(start: number, period: Period, last: boolean): string {
-  if (period === 7) return last ? 'Oggi' : formatDate(start)
-  if (period === 365) return last ? 'Questo mese' : new Date(start).toLocaleDateString('it', { month: 'long', year: 'numeric' })
-  return last ? 'Questa settimana' : `Settimana del ${formatDate(start)}`
+  if (period === 7) return last ? 'Today' : formatDate(start)
+  if (period === 365) return last ? 'This month' : new Date(start).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' })
+  return last ? 'This week' : `Week of ${formatDate(start)}`
 }
 
-/** Serie di un muscolo nel tempo. Toccando una colonna si legge il suo valore. */
-export function MuscleBars({ bars, period }: { bars: Bar[]; period: Period }) {
+/** Sets of one muscle over time. Tapping a column shows its value. */
+export function MuscleBars({ bars, period, goal }: { bars: Bar[]; period: Period; goal: number | null }) {
   const [chosen, setChosen] = useState<number | null>(null)
   const selected = Math.min(chosen ?? bars.length - 1, bars.length - 1)
-  const lines = ticks([0, ...bars.map(({ sets }) => sets)])
+  const lines = ticks([0, goal ?? 0, ...bars.map(({ sets }) => sets)])
   const high = lines.at(-1)!
   const slot = (RIGHT - LEFT) / bars.length
   const width = Math.min(20, slot * 0.65)
@@ -35,7 +37,7 @@ export function MuscleBars({ bars, period }: { bars: Bar[]; period: Period }) {
     <figure className="trend">
       <figcaption>
         <span>{nameOf(bar.start, period, selected === bars.length - 1)}</span>
-        <strong>{bar.sets === 1 ? count(1, 'serie', 'serie') : `${formatDecimal(bar.sets)} serie`}</strong>
+        <strong>{formatDecimal(bar.sets)} {bar.sets === 1 ? 'set' : 'sets'}</strong>
       </figcaption>
       <svg viewBox={`0 0 ${WIDTH} 164`} role="img" aria-label={bars.map(({ start, sets }, i) => `${nameOf(start, period, i === bars.length - 1)} ${formatDecimal(sets)}`).join(', ')} onPointerDown={choose} onPointerMove={choose}>
         {lines.map((value) => (
@@ -52,11 +54,13 @@ export function MuscleBars({ bars, period }: { bars: Bar[]; period: Period }) {
           return (
             <path
               key={start}
-              className={index === selected ? 'bar reached' : 'bar'}
+              className={`bar${index === selected ? ' reached' : ''}${goal === null ? '' : ' by-goal'}`}
+              style={goal === null ? undefined : { fill: levelColor(goalLevel(sets, goal)) }}
               d={`M${LEFT + slot * (index + 0.5) - width / 2} ${BASE}V${y(sets) + radius}q0 ${-radius} ${radius} ${-radius}h${width - 2 * radius}q${radius} 0 ${radius} ${radius}V${BASE}z`}
             />
           )
         })}
+        {goal !== null && <line className="goal-line" x1={LEFT} x2={RIGHT} y1={y(goal)} y2={y(goal)} />}
         <text x={LEFT} y={158}>
           {period === 365 ? nameOf(bars[0]!.start, period, false) : formatDate(bars[0]!.start)}
         </text>
@@ -64,6 +68,15 @@ export function MuscleBars({ bars, period }: { bars: Bar[]; period: Period }) {
           {nameOf(bars.at(-1)!.start, period, true).toLowerCase()}
         </text>
       </svg>
+      {goal !== null && (
+        <>
+          <p className="goal-note">
+            <i />
+            Goal: {goal} sets {period === 365 ? 'a month' : 'a week'}
+          </p>
+          <GoalLegend />
+        </>
+      )}
     </figure>
   )
 }

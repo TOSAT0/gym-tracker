@@ -13,6 +13,7 @@ export function newExercise(equipment: Equipment): ExerciseDraft {
     dumbbellLoad: 'one',
     oneSide: false,
     timeOnly: false,
+    bodyShare: 0,
     settings: [],
     muscles: [],
     notes: '',
@@ -20,6 +21,6 @@ export function newExercise(equipment: Equipment): ExerciseDraft {
 }
 
 export function toDraft(exercise: Exercise): ExerciseDraft {
-  const { id, name, equipment, machineId, tool, dumbbellLoad, oneSide, timeOnly, settings, muscles, notes } = exercise
-  return { id, name, equipment, machineId, tool, dumbbellLoad, oneSide, timeOnly, settings, muscles: byActivation(muscles), notes }
+  const { id, name, equipment, machineId, tool, dumbbellLoad, oneSide, timeOnly, bodyShare, settings, muscles, notes } = exercise
+  return { id, name, equipment, machineId, tool, dumbbellLoad, oneSide, timeOnly, bodyShare, settings, muscles: byActivation(muscles), notes }
 }

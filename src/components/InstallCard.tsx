@@ -6,9 +6,9 @@ export function InstallCard() {
   if (!install) return null
   return (
     <section className="card">
-      <h2>Installa l’app sul telefono</h2>
-      <p>Si apre a tutto schermo e funziona anche senza rete.</p>
-      <Button onClick={install}>Installa</Button>
+      <h2>Install the app on your phone</h2>
+      <p>It opens full screen and also works offline.</p>
+      <Button onClick={install}>Install</Button>
     </section>
   )
 }

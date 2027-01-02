@@ -24,16 +24,16 @@ export function MusclePicker({ name, muscles, onToggle, fallback }: Props) {
     return matches(query, muscleName, area, ...Object.values(heads))
   })
   return (
-    <Screen title="Aggiungi un muscolo" subtitle={name} onBack={() => goBack()} footer={<Button onClick={() => goBack()}>Fatto</Button>}>
-      <SearchField label="Cerca un muscolo o un fascio" value={query} onChange={setQuery} />
-      {found.length === 0 && <p className="hint">Nessun muscolo con questo nome.</p>}
+    <Screen title="Add a muscle" subtitle={name} onBack={() => goBack()} footer={<Button onClick={() => goBack()}>Done</Button>}>
+      <SearchField label="Search a muscle or a part" value={query} onChange={setQuery} />
+      {found.length === 0 && <p className="hint">No muscle with this name.</p>}
       {AREAS.map((area) => {
         const ids = found.filter((id) => muscleInfo(id).area === area)
         if (ids.length === 0) return null
         return (
           <section key={area} className="group">
             <h2>{area}</h2>
-            <div className="chips">
+            <div className="chips wrap">
               {ids.map((id) => {
                 const on = muscles.some((target) => target.muscle === id)
                 return (

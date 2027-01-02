@@ -6,9 +6,10 @@ import { db } from '../data/db'
 import { placeName } from '../lib/labels'
 import { useGoBack } from '../lib/navigation'
 import { loadSummary, planSummary } from '../lib/plans'
-import { formatClock } from '../lib/text'
+import { count, formatClock } from '../lib/text'
 import { useList } from '../lib/useData'
 import { estimateDuration } from '../rules/duration'
+import { canWarmUp } from '../rules/warmup'
 
 export function PlanDetail() {
   const { id } = useParams()
@@ -31,8 +32,8 @@ export function PlanDetail() {
       onBack={() => goBack()}
       footer={
         <>
-          <Link className="button button-secondary" to={`/schede/${plan.id}/modifica`}>
-            Modifica
+          <Link className="button button-secondary" to={`/plans/${plan.id}/edit`}>
+            Edit
           </Link>
           {rows.length > 0 && <StartButton plan={plan} />}
         </>
@@ -45,6 +46,7 @@ export function PlanDetail() {
             <span className="row-text">
               <strong>{exercise.name}</strong>
               <span>{placeName(exercise, machine)}</span>
+              {item.warmup && canWarmUp(exercise, item.mode) && <span>{count(item.warmup, 'warm-up set', 'warm-up sets')}</span>}
               {loadSummary(item) && <span>{loadSummary(item)}</span>}
               <span>{restSummary(item.sets.length > 1 ? item.restBetweenSets : null, index < rows.length - 1 ? item.restAfter : null)}</span>
             </span>
@@ -52,15 +54,15 @@ export function PlanDetail() {
           </li>
         ))}
       </ul>
-      <Link className="text-button" to="/schede/nuova" state={{ copyOf: plan.id }}>
-        Copia scheda
+      <Link className="text-button" to="/plans/new" state={{ copyOf: plan.id }}>
+        Copy plan
       </Link>
     </Screen>
   )
 }
 
-/** Le pause che servono davvero: tra le serie se sono più di una, dopo l'esercizio se non è l'ultimo. */
+/** The rests that are really needed: between sets if there is more than one, after the exercise if it is not the last. */
 function restSummary(between: number | null, after: number | null): string {
-  const parts = [between !== null && `${formatClock(between)} tra le serie`, after !== null && `${formatClock(after)} dopo`].filter(Boolean)
-  return parts.length === 0 ? '' : `Pausa ${parts.join(', ')}`
+  const parts = [between !== null && `${formatClock(between)} between sets`, after !== null && `${formatClock(after)} after`].filter(Boolean)
+  return parts.length === 0 ? '' : `Rest ${parts.join(', ')}`
 }

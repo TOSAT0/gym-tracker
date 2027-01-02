@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,8 +8,8 @@
     <link rel="icon" href="/icon-192.png" />
     <title>Gym</title>
     <script>
-      // Se stile o codice non si caricano, la copia salvata è incompleta: la elimina e ricarica una volta sola.
-      // I dati degli allenamenti sono altrove e non vengono toccati.
+      // If styles or code fail to load, the saved copy is incomplete: delete it and reload once.
+      // Workout data is stored elsewhere and is not touched.
       ;(() => {
         const repair = async () => {
           if (sessionStorage.getItem('repaired')) return

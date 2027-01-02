@@ -8,15 +8,19 @@
   --muted: #a9a4b8;
   --accent: #7443e6;
   --accent-deep: #43239c;
+  --accent-track: #6a4cc4;
   --accent-text: #b9a3ff;
   --selected: #2b2147;
+  --shade-low: #4c2e99;
+  --shade-high: #d9ccff;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237443e6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
   --body: #25222e;
   --body-muscle: #474255;
   --level-low: #7d5a36;
   --level-medium: #d9691c;
   --level-high: #ff1a1a;
-  --font: Barlow, system-ui, sans-serif;
-  --font-number: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font: system-ui, sans-serif;
+  --font-number: system-ui, sans-serif;
 }
 
 * {
@@ -36,7 +40,16 @@ body {
   color: var(--text);
   font: 400 16px/1.35 var(--font);
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   touch-action: pan-x pan-y;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 h1,
@@ -342,6 +355,7 @@ button {
   flex: 1;
   min-height: 48px;
   border-radius: 8px;
+  padding: 0 4px;
   color: var(--muted);
   font-weight: 700;
 }
@@ -454,7 +468,9 @@ button {
 
 .legend {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
   color: var(--muted);
   font-size: 14px;
 }
@@ -769,10 +785,6 @@ button.row {
   background: var(--bg);
 }
 
-.sortable.dragging {
-  user-select: none;
-}
-
 .sortable.dragging > li:not(.dragged) {
   transition: transform 0.15s;
 }
@@ -933,7 +945,7 @@ button.row {
 
 .main-card .button {
   background: var(--text);
-  color: #3b1d8f;
+  color: var(--accent-deep);
 }
 
 .screen-header .text-button {
@@ -956,6 +968,14 @@ button.row {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.exercise-now .text-button {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  color: var(--accent-text);
 }
 
 .exercise-now strong {
@@ -1182,7 +1202,7 @@ button.row {
 
 .workout-bar-left {
   height: 6px;
-  background: #6a4cc4;
+  background: var(--accent-track);
 }
 
 .workout-bar-left > div {
@@ -1247,6 +1267,7 @@ button.row {
   color: var(--muted);
 }
 
+.rest-line small,
 .check-line small {
   display: block;
   margin-top: 2px;
@@ -1527,13 +1548,13 @@ button.row {
   font: 600 26px/1.1 var(--font-number);
 }
 
-.chart-options {
+.option-cards {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.chart-option {
+.option-card {
   padding: 12px 14px;
   border: 1px solid transparent;
   border-radius: 14px;
@@ -1543,11 +1564,11 @@ button.row {
   gap: 14px;
 }
 
-.chart-option:has(:checked) {
+.option-card:has(:checked) {
   border-color: var(--accent-text);
 }
 
-.chart-option input {
+.option-card input {
   flex: none;
   width: 22px;
   height: 22px;
@@ -1588,4 +1609,230 @@ button.row {
   color: var(--muted);
   font-size: 16px;
   font-weight: 400;
+}
+
+.title-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title-line .change {
+  margin: -12px 0;
+  padding: 12px 0;
+  font-weight: 700;
+}
+
+.elapsed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.elapsed svg {
+  width: 16px;
+  height: 16px;
+}
+
+.scale {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.scale i {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+}
+
+.muscle-totals small {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.muscle-average span {
+  display: block;
+}
+
+.trend .bar.by-goal.reached {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.goal-line {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.goal-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.goal-note i {
+  width: 20px;
+  border-top: 2px dashed var(--text);
+}
+
+.set.warmup {
+  border: 1px solid var(--line);
+  background: none;
+}
+
+.set.warmup.current {
+  border: 2px solid var(--outline);
+  background: var(--surface);
+}
+
+.set.warmup .set-row {
+  min-height: 60px;
+}
+
+.set.warmup .set-values {
+  min-height: 52px;
+}
+
+.set.warmup .set-values strong {
+  color: var(--muted);
+  font-size: 25px;
+}
+
+.set.warmup.current .set-values strong {
+  color: var(--text);
+}
+
+.set.warmup .set-check {
+  width: 44px;
+  height: 44px;
+  margin: 0 4px;
+  border-color: var(--outline);
+  color: var(--muted);
+}
+
+.set.warmup .set-check.done {
+  background: var(--outline);
+  color: var(--bg);
+}
+
+.warmup-head {
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.warmup-head .text-button {
+  min-height: 32px;
+}
+
+.warmup-list {
+  color: var(--muted);
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.warmup-list strong {
+  margin-right: 8px;
+  color: var(--text);
+  font: 600 22px/1 var(--font-number);
+}
+
+.trend circle.raw {
+  fill: var(--outline);
+  stroke: none;
+}
+
+.big-value {
+  color: var(--muted);
+  text-align: center;
+}
+
+.big-value .stepper button {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  font-size: 28px;
+}
+
+.big-value .stepper input {
+  height: 56px;
+  font-size: 52px;
+  line-height: 56px;
+}
+
+.index {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.index-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.index-head strong {
+  font: 600 26px/1 var(--font-number);
+}
+
+.index p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.gauge {
+  position: relative;
+  height: 8px;
+  margin: 4px 0;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.gauge i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.gauge b {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--text);
+}
+
+.gauge-text {
+  position: relative;
+  height: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.gauge-text span {
+  position: absolute;
+  transform: translateX(-50%);
 }

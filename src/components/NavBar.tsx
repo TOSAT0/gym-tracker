@@ -1,18 +1,19 @@
 import type { MouseEvent } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
-import { HistoryIcon, ListIcon, MachineIcon } from './icons'
+import { BodyIcon, HistoryIcon, ListIcon, MachineIcon } from './icons'
 
 const HOME = '/'
 
 export const SECTIONS = [
-  { to: HOME, label: 'Allenamenti', Icon: ListIcon },
-  { to: '/esercizi', label: 'Esercizi', Icon: MachineIcon },
-  { to: '/storico', label: 'Storico', Icon: HistoryIcon },
+  { to: HOME, label: 'Workouts', Icon: ListIcon },
+  { to: '/exercises', label: 'Exercises', Icon: MachineIcon },
+  { to: '/history', label: 'History', Icon: HistoryIcon },
+  { to: '/body', label: 'Body', Icon: BodyIcon },
 ]
 
 /**
- * Le sezioni non si accumulano nella cronologia: il tasto indietro porta sempre
- * ad Allenamenti e da lì chiude l'app.
+ * Sections do not pile up in the browser history: the back button always leads
+ * to Workouts, and from there it closes the app.
  */
 export function NavBar() {
   const { pathname } = useLocation()
@@ -26,7 +27,7 @@ export function NavBar() {
   }
 
   return (
-    <nav className="nav" aria-label="Sezioni">
+    <nav className="nav" aria-label="Sections">
       {SECTIONS.map(({ to, label, Icon }) => (
         <NavLink
           key={to}
@@ -36,8 +37,12 @@ export function NavBar() {
           onClick={to === HOME ? goHome : undefined}
           className="nav-link"
         >
-          <Icon />
-          <span>{label}</span>
+          {({ isActive }) => (
+            <>
+              <Icon filled={isActive} />
+              <span>{label}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

@@ -1,0 +1,124 @@
+/* Sizes shared by all styles. */
+h1,
+.muscle-average strong {
+  font-size: 28px;
+}
+h1.small,
+.set-values strong,
+.planned-values,
+.day strong,
+.index-head strong {
+  font-size: 22px;
+}
+h2,
+.row-text strong,
+.search input,
+.exercise-now strong,
+.workout-bar-main strong,
+.best,
+.muscle-edit > div:first-child strong,
+.muscle-line strong,
+.sets-summary strong,
+.muscle-totals strong,
+.radio-list label,
+.section-toggle {
+  font-size: 16px;
+}
+.sheet h2,
+.next-step strong,
+.trend figcaption strong,
+.totals dd,
+.settings dd,
+.dialog h2 {
+  font-size: 24px;
+}
+.screen {
+  padding: 0 16px 24px;
+  gap: 16px;
+}
+.screen > .screen-header {
+  margin: 0 -16px;
+  padding: 8px 4px 8px 16px;
+  min-height: 64px;
+  gap: 4px;
+}
+.screen-title p,
+.row-text,
+.exercise-now,
+.set-values,
+.group-head button,
+.workout-bar-main,
+.next-step span,
+.trend figcaption,
+.trend .load,
+.group h3,
+.muscle-edit > div:first-child .text-button,
+.totals dt,
+.settings dt {
+  font-size: 14px;
+}
+.screen-header .text-button,
+.set-number {
+  font-size: 15px;
+}
+.rows .row {
+  min-height: 72px;
+}
+.small-button {
+  font-size: 15px;
+  min-height: 44px;
+}
+.button {
+  font-size: 16px;
+  min-height: 52px;
+}
+.nav-link,
+.day,
+.trend text {
+  font-size: 12px;
+}
+.search {
+  min-height: 56px;
+}
+.tabs > * {
+  min-height: 44px;
+  font-size: 15px;
+}
+.chips > :is(button, a),
+.levels button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.stepper input,
+.stepper output,
+.set.warmup .set-values strong {
+  font-size: 20px;
+}
+.check-line small,
+.rest-line small,
+.exercise-nav > *,
+.exercise-nav strong {
+  font-size: 13px;
+}
+.set-check {
+  width: 48px;
+  height: 48px;
+}
+.add-set {
+  min-height: 56px;
+  font-size: 16px;
+}
+.workout-bar-time {
+  font-size: 40px;
+}
+.screen-footer {
+  padding: 12px 16px 16px;
+}
+.set-editor .stepper input,
+.set-editor .stepper output,
+.big-value .stepper input {
+  font-size: 44px;
+}
+.warmup-list strong {
+  font-size: 18px;
+}

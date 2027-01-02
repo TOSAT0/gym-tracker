@@ -1,0 +1,90 @@
+/* Secondary colour. Violet is the default, in base.css. */
+/* In the colour picker violet too must win over the current one. */
+[data-color='violet'] {
+  --accent: #7443e6;
+}
+[data-color='blue'] {
+  --surface: #161c27;
+  --line: #2b3341;
+  --outline: #5e6c84;
+  --text: #eff3f9;
+  --muted: #9ea8ba;
+  --accent: #135ef0;
+  --accent-deep: #0036a0;
+  --accent-track: #285fcc;
+  --accent-text: #8bb4ff;
+  --selected: #16284a;
+  --body: #1e2430;
+  --body-muscle: #3c4657;
+  --shade-low: #0e3f9f;
+  --shade-high: #bfd6fe;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23135ef0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+}
+[data-color='cyan'] {
+  --surface: #101f24;
+  --line: #23363d;
+  --outline: #50717d;
+  --text: #ecf4f7;
+  --muted: #94acb5;
+  --accent: #007894;
+  --accent-deep: #004b5e;
+  --accent-track: #066e88;
+  --accent-text: #33c6f0;
+  --selected: #002e3b;
+  --body: #18272c;
+  --body-muscle: #324a52;
+  --shade-low: #025165;
+  --shade-high: #a1e0f7;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007894' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+}
+[data-color='teal'] {
+  --surface: #151e1c;
+  --line: #2a3633;
+  --outline: #5c716c;
+  --text: #eef4f2;
+  --muted: #9caba8;
+  --accent: #017e6e;
+  --accent-deep: #024f45;
+  --accent-track: #007465;
+  --accent-text: #2ecfb7;
+  --selected: #00312a;
+  --body: #1d2724;
+  --body-muscle: #3b4946;
+  --shade-low: #04554a;
+  --shade-high: #a1e5d7;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23017e6e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+}
+[data-color='green'] {
+  --surface: #181e19;
+  --line: #2d352f;
+  --outline: #627064;
+  --text: #f0f4f0;
+  --muted: #a0aba2;
+  --accent: #00823a;
+  --accent-deep: #015222;
+  --accent-track: #027835;
+  --accent-text: #72cc87;
+  --selected: #083216;
+  --body: #202621;
+  --body-muscle: #3f4940;
+  --shade-low: #005925;
+  --shade-high: #b4e3bd;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300823a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+}
+[data-color='gray'] {
+  --surface: #1c1c1e;
+  --line: #323335;
+  --outline: #6b6b6e;
+  --text: #f2f2f5;
+  --muted: #a7a7aa;
+  --accent: #6e6e70;
+  --accent-deep: #434345;
+  --accent-track: #676769;
+  --accent-text: #b4b4b7;
+  --selected: #29292b;
+  --body: #242426;
+  --body-muscle: #454548;
+  --shade-low: #48484b;
+  --shade-high: #d4d4d7;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e70' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+}

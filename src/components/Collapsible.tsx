@@ -4,15 +4,15 @@ import { NextIcon } from './icons'
 type Props = {
   title: string
   count: number
-  /** Chiave con cui si ricorda se la sezione è chiusa. */
+  /** Key used to remember whether the section is closed. */
   storageKey: string
-  /** Resta aperta e non si può chiudere, per esempio durante una ricerca. */
+  /** Stays open and cannot be closed, for example during a search. */
   forceOpen?: boolean
   children: ReactNode
 }
 
 export function Collapsible({ title, count, storageKey, forceOpen = false, children }: Props) {
-  const key = `sezione-chiusa-${storageKey}`
+  const key = `section-closed-${storageKey}`
   const [closed, setClosed] = useState(() => localStorage.getItem(key) !== null)
   const id = useId()
   const open = forceOpen || !closed

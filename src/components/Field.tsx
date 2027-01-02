@@ -25,7 +25,7 @@ export function SelectField({ label, value, onChange, children }: { label: strin
 export function NotesField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <label className="field">
-      <span>Note</span>
+      <span>Notes</span>
       <textarea rows={2} value={value} onChange={(event) => onChange(event.target.value)} />
     </label>
   )

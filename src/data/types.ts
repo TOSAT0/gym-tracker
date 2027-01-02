@@ -1,6 +1,6 @@
 import type { HeadId, MuscleId } from './muscles'
 
-/** Campi comuni. Chi viene eliminato resta segnato, così la copia online può allinearsi. */
+/** Common fields. Deleted items stay marked, so the online copy can catch up. */
 export type Stored = {
   id: string
   createdAt: number
@@ -10,7 +10,7 @@ export type Stored = {
 
 export type Setting = { name: string; value: string }
 
-/** Pacco pesi, dischi da caricare, oppure senza carico come un tapis roulant. */
+/** Weight stack, plates to load, or no load at all like a treadmill. */
 export type LoadType = 'stack' | 'plates' | 'none'
 
 export type Machine = Stored & {
@@ -18,14 +18,14 @@ export type Machine = Stored & {
   model: string
   line: string
   loadType: LoadType
-  /** Di quanto può salire il carico ogni volta, in kg. */
+  /** How much the load can go up each time, in kg. */
   loadStep: number
   notes: string
 }
 
 export type ActivationLevel = 'low' | 'medium' | 'high'
 
-/** Un solo livello se il muscolo lavora tutto allo stesso modo, altrimenti il livello dei fasci coinvolti. */
+/** A single level if the whole muscle works the same way, otherwise the level of each part involved. */
 export type MuscleTarget = {
   [M in MuscleId]: {
     muscle: M
@@ -40,77 +40,101 @@ export type Tool = 'dumbbells' | 'barbell' | 'other'
 export type Exercise = Stored & {
   name: string
   equipment: Equipment
-  /** Null se l'esercizio non usa macchine o se la macchina non è ancora stata scelta. */
+  /** Null if the exercise uses no machine or if the machine has not been chosen yet. */
   machineId: string | null
-  /** Attrezzo degli esercizi con i pesi, null per gli altri. */
+  /** Equipment of free weight exercises, null for the others. */
   tool: Tool | null
-  /** Con i manubri, se il carico segnato è di uno solo o la somma dei due. */
+  /** With dumbbells, whether the logged load is a single one or the sum of the two. */
   dumbbellLoad: 'one' | 'both'
-  /** Un lato alla volta: carico e ripetizioni sono di un solo lato. */
+  /** One side at a time: load and reps refer to one side. */
   oneSide: boolean
-  /** Si tiene una posizione, come nel plank: conta solo il tempo, senza ripetizioni. */
+  /** A position is held, as in a plank: only time counts, without reps. */
   timeOnly: boolean
-  /** Come si imposta la macchina per questo esercizio. */
+  /** Share of body weight lifted in each rep, from 0 to 1. Zero if it does not count. */
+  bodyShare: number
+  /** How the machine is set up for this exercise. */
   settings: Setting[]
   muscles: MuscleTarget[]
   notes: string
 }
 
-/** "reps": si contano le ripetizioni. "time": la serie dura un tempo stabilito. */
+/** "reps": reps are counted. "time": the set lasts a fixed time. */
 export type Mode = 'reps' | 'time'
 
 export type PlannedSet = {
-  /** Ripetizioni o secondi, secondo la modalità dell'esercizio. */
+  /** Reps or seconds, depending on the exercise's mode. */
   target: number
-  /** Massimo dell'intervallo di ripetizioni, se "target" è solo il minimo. */
+  /** Top of the rep range, if "target" is only its bottom. */
   targetMax?: number
-  /** In kg. Zero se non serve. */
+  /** In kg. Zero if not needed. */
   load: number
 }
 
 type Prescription = {
   exerciseId: string
   mode: Mode
-  /** Negli esercizi a tempo, chiede quante ripetizioni sono state fatte. */
+  /** In timed exercises, asks how many reps were done. */
   askReps: boolean
-  /** Pause in secondi. */
+  /** Rests in seconds. */
   restBetweenSets: number
   restAfter: number
 }
 
-export type PlanItem = Prescription & { id: string; sets: PlannedSet[] }
+export type PlanItem = Prescription & {
+  id: string
+  sets: PlannedSet[]
+  /** How many warm-up sets to do first. Missing if there are none. */
+  warmup?: number
+}
 
 export type Plan = Stored & { name: string; items: PlanItem[] }
 
+/** Weekly sets chosen for a muscle, instead of the standard ones. */
+export type MuscleGoal = Stored & { id: MuscleId; sets: number }
+
+/** Body weight on a given day. The id is the date, like "2027-01-31". */
+export type Weighing = Stored & { kg: number }
+
+export type MeasureId = 'height' | 'waist'
+
+/** Body measurement, the last one entered. */
+export type Measure = Stored & { id: MeasureId; cm: number }
+
 export type LoggedSet = PlannedSet & {
-  /** Valori ottenuti. Null finché la serie non è fatta. */
+  /** Values achieved. Null until the set is done. */
   result: { reps: number | null; seconds: number | null; load: number } | null
 }
 
-/** Nome, macchina e muscoli sono copiati, così lo storico non cambia se l'esercizio viene modificato. */
+/** Name, machine and muscles are copied, so the history does not change if the exercise is edited. */
 export type WorkoutEntry = Prescription & {
   id: string
-  /** Esercizio della scheda da cui viene. Manca negli allenamenti registrati prima che esistesse. */
+  /** Plan item it comes from. Missing in workouts logged before it existed. */
   itemId?: string
   exerciseName: string
   machineId: string | null
   muscles: MuscleTarget[]
   sets: LoggedSet[]
+  /** Warm-up sets, true when done. Reps and load derive from the first set and do not go into the history. */
+  warmup?: boolean[]
+  /** The remaining sets moved to another exercise. */
+  cutShort?: boolean
+  /** Exercise it took the place of, as it was before. Present only while the workout is in progress. */
+  replaces?: WorkoutEntry
 }
 
 export type Countdown = { startedAt: number; endsAt: number }
 
-/** A che punto è un allenamento in corso. Salvato a ogni passo, per riprendere se l'app si chiude. */
+/** State of a workout in progress. Saved at every step, to resume if the app closes. */
 export type Session = {
-  /** Esercizio mostrato. Null se l'elenco è vuoto. */
+  /** Exercise shown. Null if the list is empty. */
   entryId: string | null
-  /** Esercizio a cui tocca, anche mentre se ne guarda un altro. */
+  /** Exercise whose turn it is, even while looking at another one. */
   activeId: string | null
-  /** Pausa in corso, dopo la serie indicata. */
+  /** Rest in progress, after the given set. The index is -1 after the warm-up. */
   rest: (Countdown & { stoppedAt: number | null; set: { entryId: string; index: number } }) | null
-  /** Serie a tempo avviata, con il carico scelto prima di partire. */
+  /** Timed set started, with the load chosen beforehand. */
   timer: (Countdown & { load: number }) | null
-  /** Serie a tempo finita, in attesa delle ripetizioni. */
+  /** Timed set finished, waiting for its reps. */
   timed: { seconds: number; load: number } | null
 }
 
@@ -119,7 +143,7 @@ export type Workout = Stored & {
   name: string
   startedAt: number
   finishedAt: number | null
-  /** Presente solo finché l'allenamento è in corso. */
+  /** Present only while the workout is in progress. */
   session?: Session
   entries: WorkoutEntry[]
 }

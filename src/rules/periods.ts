@@ -6,11 +6,11 @@ export const PERIODS = [7, 30, 90, 365] as const
 
 export type Period = (typeof PERIODS)[number]
 
-const DAY = 24 * 60 * 60 * 1000
+export const DAY = 24 * 60 * 60 * 1000
 
 export const inPeriod = (workouts: Workout[], period: Period, now: number) => workouts.filter(({ startedAt }) => startedAt > now - period * DAY)
 
-/** Settimane su cui fare la media: quelle del periodo, o meno se i primi allenamenti sono più recenti. */
+/** Weeks to average over: those of the period, or fewer if the first workouts are more recent. */
 export function weeksIn(workouts: Workout[], period: Period, now: number): number {
   const first = Math.min(now, ...workouts.map(({ startedAt }) => startedAt))
   return Math.max(1, Math.min(period, Math.ceil((now - first) / DAY)) / 7)
@@ -18,15 +18,21 @@ export function weeksIn(workouts: Workout[], period: Period, now: number): numbe
 
 const round = (value: number) => Math.round(value * 10) / 10
 
-/** Serie a settimana per ogni muscolo, in media. */
+/** Sets a week for each muscle, on average. */
 export const weeklySets = (workouts: Workout[], weeks: number): MuscleSets[] =>
   setsPerMuscle(workouts.flatMap(({ entries }) => entries)).map((total) => ({ ...total, sets: round(total.sets / weeks) }))
 
 export const setsFor = (muscle: MuscleId, entries: Workout['entries']) => setsPerMuscle(entries).find((total) => total.muscle === muscle)?.sets ?? 0
 
+/** Sets needed in a chart column to meet the weekly goal. Null if the columns are days. */
+export function barGoal(goal: number, period: Period): number | null {
+  if (period === 7) return null
+  return period === 365 ? Math.round((goal * 365) / 12 / 7) : goal
+}
+
 export type Bar = { start: number; sets: number }
 
-/** Inizio di ogni colonna del grafico: giorni per una settimana, mesi per un anno, settimane per gli altri periodi. */
+/** Start of each chart column: days for a week, months for a year, weeks for the other periods. */
 function barStarts(period: Period, now: number): number[] {
   const today = new Date(now)
   today.setHours(0, 0, 0, 0)
@@ -38,7 +44,7 @@ function barStarts(period: Period, now: number): number[] {
   return Array.from({ length: weeks }, (_, i) => new Date(year, month, monday - 7 * (weeks - 1 - i)).getTime())
 }
 
-/** Serie di un muscolo nel tempo, dalla colonna più vecchia. */
+/** Sets of a muscle over time, from the oldest column. */
 export function muscleBars(workouts: Workout[], muscle: MuscleId, period: Period, now: number): Bar[] {
   const starts = barStarts(period, now)
   return starts.map((start, i) => {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { BodyFigure } from '../components/BodyFigure'
 import { Button } from '../components/Button'
+import { Elapsed } from '../components/Elapsed'
 import { EndWorkoutDialog } from '../components/EndWorkoutDialog'
 import { ExerciseNav } from '../components/ExerciseNav'
 import { CheckIcon, CloseIcon, PauseIcon, PlayIcon, PlusIcon, StopIcon } from '../components/icons'
@@ -9,6 +10,7 @@ import { MuscleSummary } from '../components/MuscleLevels'
 import { Screen } from '../components/Screen'
 import { SetRow } from '../components/SetRow'
 import { Sheet } from '../components/Sheet'
+import { WarmupRows } from '../components/WarmupRows'
 import { WorkoutBar } from '../components/WorkoutBar'
 import type { Exercise, Machine, Plan, Workout } from '../data/types'
 import { planItemOf, updateActive, updatePlanSets } from '../data/workouts'
@@ -18,6 +20,7 @@ import { DEFAULT_TARGET, doneSummary, setText } from '../lib/plans'
 import { formatClock } from '../lib/text'
 import { useSecondsLeft } from '../lib/useWorkout'
 import { exerciseHistory } from '../rules/history'
+import { undoReplace } from '../rules/replace'
 import {
   activeEntry,
   addSet,
@@ -38,6 +41,7 @@ import {
   toggleRest,
   viewEntry,
 } from '../rules/session'
+import { completeWarmup, lastWarmup, pendingWarmup, reopenWarmup, skipWarmup, warmupSets } from '../rules/warmup'
 
 type Props = { workout: Workout; workouts: Workout[]; plans: Plan[]; exercises: Exercise[]; machines: Machine[] }
 
@@ -60,6 +64,7 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
   const position = workout.entries.indexOf(entry)
   const pending = pendingSet(entry)
   const lastDone = (pending < 0 ? entry.sets.length : pending) - 1
+  const warming = pendingWarmup(entry) >= 0
   const last = exerciseHistory(workouts, entry.exerciseId, entry.machineId).at(-1)?.sets ?? []
   const waitingReps = timed !== null && viewingActive
 
@@ -108,6 +113,13 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
     else void updateActive((current) => completeSet(current, entry.id, index, value, Date.now()))
   }
 
+  function checkWarmup(index: number) {
+    setEditing(null)
+    if (index === lastWarmup(entry)) void updateActive((current) => reopenWarmup(current, entry.id))
+    else if (rest) take()
+    else void updateActive((current) => completeWarmup(current, entry.id, Date.now()))
+  }
+
   function add(inPlan: boolean) {
     setPanel(null)
     void updateActive((current) => addSet(current, entry.id))
@@ -122,25 +134,28 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
     if (inPlan && plan && planItem) void updatePlanSets(plan.id, planItem.id, (sets) => (sets.length > 1 ? sets.toSpliced(index, 1) : sets))
   }
 
+  const canSwap = pending >= 0 && !timer && !timed
   const canChangeMode = exercise?.equipment === 'bodyweight' && !exercise.timeOnly && doneCount(entry.sets) === 0 && !timed
   const otherMode = entry.mode === 'time' ? 'reps' : 'time'
 
   const activePending = pendingSet(active)
-  const activeText = `${active.exerciseName}, serie ${activePending + 1} di ${active.sets.length}`
+  const activeWarmup = pendingWarmup(active)
+  const activeStep = activeWarmup >= 0 ? `warm-up ${activeWarmup + 1} of ${active.warmup!.length}` : `set ${activePending + 1} of ${active.sets.length}`
+  const activeText = `${active.exerciseName}, ${activeStep}`
   let bar
   if (timer) {
     bar = (
       <WorkoutBar
         time={formatClock(runningLeft)}
-        label="Serie in corso"
+        label="Current set"
         text={activeText}
         left={(1000 * runningLeft) / (timer.endsAt - timer.startedAt)}
-        action={{ label: 'Ferma e registra', icon: <StopIcon />, filled: true, onClick: () => void updateActive((current) => stopTimer(current, Date.now())) }}
+        action={{ label: 'Stop and log', icon: <StopIcon />, filled: true, onClick: () => void updateActive((current) => stopTimer(current, Date.now())) }}
         onOpen={() => view(active.id)}
       />
     )
   } else if (activePending < 0) {
-    bar = <WorkoutBar time={<CheckIcon />} label="Hai finito tutte le serie" text="Termina allenamento" left={0} onOpen={() => setPanel({ type: 'end' })} />
+    bar = <WorkoutBar time={<CheckIcon />} label="All sets done" text="End workout" left={0} onOpen={() => setPanel({ type: 'end' })} />
   } else if (rest) {
     const stopped = rest.stoppedAt !== null
     const left = rest.stoppedAt === null ? runningLeft : Math.ceil((rest.endsAt - rest.stoppedAt) / 1000)
@@ -148,11 +163,11 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
     bar = (
       <WorkoutBar
         time={formatClock(left)}
-        label={`${stopped ? 'Timer fermo' : 'Pausa'}, ${away ? 'torna a' : 'poi'}`}
+        label={`${stopped ? 'Timer stopped' : 'Rest'}, ${away ? 'back to' : 'then'}`}
         text={activeText}
         left={(1000 * left) / (rest.endsAt - rest.startedAt)}
         action={{
-          label: stopped ? 'Riprendi il timer' : 'Ferma il timer',
+          label: stopped ? 'Resume the timer' : 'Stop the timer',
           icon: stopped ? <PlayIcon /> : <PauseIcon />,
           filled: stopped,
           onClick: () => void updateActive((current) => toggleRest(current, Date.now())),
@@ -161,7 +176,7 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
       />
     )
   } else {
-    const label = timed ? 'Scrivi le ripetizioni' : viewingActive ? 'Tocca a te' : 'Torna a'
+    const label = timed ? 'Enter the reps' : viewingActive ? 'Your turn' : 'Back to'
     bar = <WorkoutBar time={formatClock(0)} label={label} text={activeText} left={0} onOpen={() => view(active.id)} />
   }
 
@@ -171,31 +186,59 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
     <>
       <Screen
         title={entry.exerciseName}
-        subtitle={`Esercizio ${position + 1} di ${workout.entries.length}`}
+        subtitle={
+          <>
+            Exercise {position + 1} of {workout.entries.length}
+            <Elapsed since={workout.startedAt} />
+          </>
+        }
         page={entry.id}
         onBack={goHome}
         action={
-          <Link className="text-button" to="/allenamento/elenco">
-            Elenco
+          <Link className="text-button" to="/workout/list">
+            List
           </Link>
         }
       >
         <div className="exercise-now">
-          <button type="button" aria-label="Ingrandisci i muscoli" onClick={() => setPanel({ type: 'figure' })}>
+          <button type="button" aria-label="Enlarge the muscles" onClick={() => setPanel({ type: 'figure' })}>
             <BodyFigure targets={entry.muscles} width={112} />
           </button>
           <div>
             {exercise && <strong>{placeName(exercise, machine)}</strong>}
-            {exercise?.oneSide && <span>Un lato alla volta</span>}
+            {exercise?.oneSide && <span>One side at a time</span>}
             {exercise && exercise.settings.length > 0 && <span>{settingNames(exercise).join(', ')}</span>}
-            <span>{last.length > 0 ? `Ultima volta ${doneSummary(entry, last)}` : 'Prima volta con questo esercizio'}</span>
+            <span>{last.length > 0 ? `Last time ${doneSummary(entry, last)}` : 'First time with this exercise'}</span>
+            {entry.replaces && <span className="change">Instead of {[entry.replaces.exerciseName, machines.find(({ id }) => id === entry.replaces?.machineId)?.model].filter(Boolean).join(', ')}</span>}
+            {canSwap &&
+              (entry.replaces && doneCount(entry.sets) === 0 ? (
+                <button type="button" className="text-button" onClick={() => void updateActive((current) => undoReplace(current, entry.id))}>
+                  Back to the previous one
+                </button>
+              ) : (
+                <Link className="text-button" to={`/workout/replace/${entry.id}`}>
+                  Replace
+                </Link>
+              ))}
           </div>
         </div>
         <ul className="sets">
+          {entry.warmup && (
+            <WarmupRows
+              sets={warmupSets(entry.warmup.length, valueOf(0).load, exercise, machine)}
+              done={entry.warmup}
+              pending={pendingWarmup(entry)}
+              last={lastWarmup(entry)}
+              resting={rest !== null}
+              disabled={timer !== null || timed !== null}
+              onCheck={checkWarmup}
+              onSkip={() => void updateActive((current) => skipWarmup(current, entry.id))}
+            />
+          )}
           {entry.sets.map((set, index) => {
             const isNext = index === pending
             const resting = rest?.set.entryId === entry.id && rest.set.index === index
-            const ready = isNext && !rest
+            const ready = isNext && !rest && !warming
             const asking = isNext && waitingReps
             return (
               <SetRow
@@ -207,9 +250,9 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
                 focused={ready || resting}
                 open={editing === keyOf(index) || asking}
                 waitingReps={asking}
-                hint={resting ? (rest.stoppedAt === null ? 'fatta, ora recupera' : 'fatta, timer fermo') : undefined}
+                hint={resting ? (rest.stoppedAt === null ? 'done, now rest' : 'done, timer stopped') : undefined}
                 disabled={timer !== null || (timed !== null && !viewingActive)}
-                checkable={isNext || index === lastDone}
+                checkable={(isNext && !warming) || index === lastDone}
                 onToggleEditor={() => (isNext && rest ? take() : setEditing(editing === keyOf(index) ? null : keyOf(index)))}
                 onChange={(value) => change(index, value)}
                 onCheck={() => check(index)}
@@ -223,12 +266,12 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
                       void updateActive((current) => setMode(current, entry.id, otherMode, DEFAULT_TARGET[otherMode]))
                     }}
                   >
-                    {entry.mode === 'time' ? 'Conta le ripetizioni' : 'Conta il tempo'}
+                    {entry.mode === 'time' ? 'Count reps' : 'Count time'}
                   </button>
                 )}
                 {entry.sets.length > 1 && !asking && (
                   <button type="button" className="text-button" onClick={() => setPanel({ type: 'remove', index })}>
-                    Togli questa serie
+                    Remove this set
                   </button>
                 )}
               </SetRow>
@@ -236,7 +279,7 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
           })}
           <li>
             <button type="button" className="add-set" disabled={timer !== null} onClick={() => (planItem ? setPanel({ type: 'add' }) : add(false))}>
-              <span>Aggiungi una serie</span>
+              <span>Add a set</span>
               <PlusIcon />
             </button>
           </li>
@@ -246,13 +289,13 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
       <ExerciseNav before={workout.entries[position - 1]} after={workout.entries[position + 1]} onGo={view} />
       {panel?.type === 'end' && <EndWorkoutDialog workout={workout} onCancel={() => setPanel(null)} />}
       {panel?.type === 'figure' && (
-        <Sheet label="Muscoli allenati" className="full-sheet" onClose={() => setPanel(null)}>
+        <Sheet label="Muscles trained" className="full-sheet" onClose={() => setPanel(null)}>
           <header className="screen-header">
             <div className="screen-title">
               <h1 className="small">{entry.exerciseName}</h1>
-              <p>Muscoli allenati</p>
+              <p>Muscles trained</p>
             </div>
-            <button type="button" className="icon-button" aria-label="Chiudi" onClick={() => setPanel(null)}>
+            <button type="button" className="icon-button" aria-label="Close" onClick={() => setPanel(null)}>
               <CloseIcon />
             </button>
           </header>
@@ -261,8 +304,8 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
       )}
       {panel?.type === 'add' && (
         <SetPanel
-          title={`Aggiungere la serie ${entry.sets.length + 1}?`}
-          text={`Uguale all’ultima: ${setText(entry, lastSet, true)}. Poi puoi cambiarla.`}
+          title={`Add set ${entry.sets.length + 1}?`}
+          text={`Same as the last one: ${setText(entry, lastSet, true)}. You can change it afterwards.`}
           planName={plan?.name}
           onToday={() => add(false)}
           onPlan={() => add(true)}
@@ -271,8 +314,8 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
       )}
       {panel?.type === 'remove' && (
         <SetPanel
-          title={`Togliere la serie ${panel.index + 1}?`}
-          text={entry.sets[panel.index]?.result ? 'L’hai già fatta: non resterà nello storico.' : 'Le altre serie non cambiano.'}
+          title={`Remove set ${panel.index + 1}?`}
+          text={entry.sets[panel.index]?.result ? 'You have already done it: it will not stay in your history.' : 'The other sets do not change.'}
           planName={planItem && planItem.sets.length > 1 && panel.index < planItem.sets.length ? plan?.name : undefined}
           onToday={() => drop(panel.index, false)}
           onPlan={() => drop(panel.index, true)}
@@ -286,7 +329,7 @@ export function GuidedWorkout({ workout, workouts, plans, exercises, machines }:
 type SetPanelProps = {
   title: string
   text: string
-  /** Assente se la serie non si può cambiare anche nella scheda. */
+  /** Missing if the set cannot be changed in the plan as well. */
   planName?: string
   onToday: () => void
   onPlan: () => void
@@ -299,15 +342,15 @@ function SetPanel({ title, text, planName, onToday, onPlan, onCancel }: SetPanel
       <h2>{title}</h2>
       <p>{text}</p>
       <Button variant="secondary" onClick={onToday}>
-        Solo per questo allenamento
+        Only for this workout
       </Button>
       {planName && (
         <Button variant="secondary" onClick={onPlan}>
-          Anche nella scheda {planName}
+          Also in the {planName} plan
         </Button>
       )}
       <button type="button" className="text-button" onClick={onCancel}>
-        Annulla
+        Cancel
       </button>
     </Sheet>
   )

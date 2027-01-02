@@ -6,13 +6,13 @@ export type MachineItem = { machine: Machine; exercises: Exercise[] }
 
 export type Catalog = {
   machines: MachineItem[]
-  /** Esercizi che non usano macchine, divisi per tipo. */
+  /** Exercises without a machine, split by kind. */
   others: { kind: Equipment; exercises: Exercise[] }[]
 }
 
 const OTHER_KINDS: Equipment[] = ['freeWeights', 'bodyweight', 'cardio']
 
-/** Macchinari in ordine alfabetico con i loro esercizi, poi gli esercizi senza macchina. */
+/** Machines in alphabetical order with their exercises, then the exercises without a machine. */
 export function buildCatalog(machines: Machine[], exercises: Exercise[], query: string): Catalog {
   const sorted = exercises.toSorted(byName(({ name }) => name))
   const found = (exercise: Exercise, extra = '') =>

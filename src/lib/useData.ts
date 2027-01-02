@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { list } from '../data/db'
 import type { Stored } from '../data/types'
 
-/** Elementi non eliminati, aggiornati a ogni modifica. Undefined durante la prima lettura. */
+/** Items not deleted, updated at every change. Undefined during the first read. */
 export function useList<T extends Stored>(table: Table<T, string>): T[] | undefined {
   const [items, setItems] = useState<T[]>()
   useEffect(() => {

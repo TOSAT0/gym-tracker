@@ -20,13 +20,13 @@ export function MachineEditor() {
   const plans = useList(db.plans)
   if (!machines || !exercises || !plans) return null
   const machine = machines.find((candidate) => candidate.id === id)
-  if (id && !machine) return <Navigate to="/esercizi" replace />
+  if (id && !machine) return <Navigate to="/exercises" replace />
   const linked = exercises.filter(({ machineId }) => machineId !== null && machineId === machine?.id)
   return (
     <MachineForm
       machine={machine}
       usage={usedInPlans(plans, linked.map((exercise) => exercise.id))}
-      brands={[...new Set(['Technogym', 'Panatta', ...machines.map(({ brand }) => brand)])]}
+      brands={[...new Set(machines.map(({ brand }) => brand))]}
     />
   )
 }
@@ -38,8 +38,8 @@ const NOT_BLANK = '.*\\S.*'
 type FormProps = { machine?: Machine; usage: string; brands: string[] }
 
 function MachineForm({ machine, usage, brands }: FormProps) {
-  const base = machine ? `/macchinari/${machine.id}/modifica` : '/macchinari/nuovo'
-  const goBack = useGoBack('/esercizi')
+  const base = machine ? `/machines/${machine.id}/edit` : '/machines/new'
+  const goBack = useGoBack('/exercises')
   const navigate = useNavigate()
   const { state } = useLocation()
   const [stepsToExit] = useState<number>(state?.stepsToExit ?? 1)
@@ -69,9 +69,9 @@ function MachineForm({ machine, usage, brands }: FormProps) {
       notes: draft.notes.trim(),
     })
     exit.allowExit()
-    // Un macchinario nuovo si apre subito, per aggiungere i suoi esercizi.
+    // A new machine opens right away, to add its exercises.
     if (machine) goBack()
-    else void navigate(`/macchinari/${saved.id}`, { replace: true, state: { stepsBack: stepsToExit } })
+    else void navigate(`/machines/${saved.id}`, { replace: true, state: { stepsBack: stepsToExit } })
   }
 
   function cancel() {
@@ -82,17 +82,17 @@ function MachineForm({ machine, usage, brands }: FormProps) {
   async function confirmDelete() {
     if (!machine) return
     exit.allowExit()
-    // Salta anche la pagina del macchinario, che non esiste più.
+    // Also skips the machine page, which no longer exists.
     goBack(2)
     await removeMachine(db, machine.id)
   }
 
   const fields = (
     <form id="machine-form" className="form" onSubmit={submit}>
-      <Field label="Nome del macchinario" required pattern={NOT_BLANK} value={draft.model} onChange={(event) => change({ model: event.target.value })} />
+      <Field label="Machine name" required pattern={NOT_BLANK} value={draft.model} onChange={(event) => change({ model: event.target.value })} />
       <div className="pair">
-        <Field label="Marca" list="brands" required pattern={NOT_BLANK} value={draft.brand} onChange={(event) => change({ brand: event.target.value })} />
-        <Field label="Linea (facoltativa)" value={draft.line} onChange={(event) => change({ line: event.target.value })} />
+        <Field label="Brand" list="brands" required pattern={NOT_BLANK} value={draft.brand} onChange={(event) => change({ brand: event.target.value })} />
+        <Field label="Line (optional)" value={draft.line} onChange={(event) => change({ line: event.target.value })} />
       </div>
       <datalist id="brands">
         {brands.map((brand) => (
@@ -100,9 +100,9 @@ function MachineForm({ machine, usage, brands }: FormProps) {
         ))}
       </datalist>
       <section className="group">
-        <h2>Come si carica</h2>
+        <h2>How it is loaded</h2>
         <Choice
-          label="Come si carica"
+          label="How it is loaded"
           variant="tabs"
           value={draft.loadType}
           options={LOAD_TYPES.map((value) => ({ value, label: LOAD_NAMES[value] }))}
@@ -111,18 +111,18 @@ function MachineForm({ machine, usage, brands }: FormProps) {
         {draft.loadType !== 'none' && (
           <>
             <Field
-              label={draft.loadType === 'stack' ? 'Di quanto sale il pacco pesi (kg)' : 'Di quanto può salire (kg)'}
+              label={draft.loadType === 'stack' ? 'Step of the weight stack (kg)' : 'Smallest increase (kg)'}
               inputMode="decimal"
               required
               pattern="\s*(0*[1-9]\d*([.,]\d+)?|0*[.,]0*[1-9]\d*)\s*"
-              title="Un numero maggiore di zero, per esempio 2,5"
+              title="A number greater than zero, for example 2.5"
               value={draft.loadStep}
               onChange={(event) => change({ loadStep: event.target.value })}
             />
             <p className="hint">
               {draft.loadType === 'stack'
-                ? 'La differenza tra una posizione e la successiva. I pesi aggiunti a mano non contano.'
-                : 'Con due dischi da 1,25 kg, uno per lato, sono 2,5 kg. Se segni il peso di un lato solo, 1,25 kg.'}
+                ? 'The difference between one position and the next. Add-on weights do not count.'
+                : 'With two 1.25 kg plates, one per side, it is 2.5 kg. If you log the weight of one side only, 1.25 kg.'}
             </p>
           </>
         )}
@@ -130,14 +130,14 @@ function MachineForm({ machine, usage, brands }: FormProps) {
       <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
       {machine && (
         <button type="button" className="text-button" onClick={() => setDeleting(true)}>
-          Elimina macchinario
+          Delete machine
         </button>
       )}
     </form>
   )
   const saveButton = (
     <Button type="submit" form="machine-form">
-      Salva
+      Save
     </Button>
   )
 
@@ -148,15 +148,15 @@ function MachineForm({ machine, usage, brands }: FormProps) {
           {fields}
         </EditingScreen>
       ) : (
-        <Screen title="Nuovo macchinario" onBack={() => goBack()} footer={saveButton}>
+        <Screen title="New machine" onBack={() => goBack()} footer={saveButton}>
           {fields}
         </Screen>
       )}
       {deleting && (
         <ConfirmDialog
-          title="Eliminare il macchinario?"
-          text={`Vengono eliminati anche i suoi esercizi. ${usage}`}
-          confirm="Elimina"
+          title="Delete the machine?"
+          text={`Its exercises will be deleted too. ${usage}`}
+          confirm="Delete"
           onConfirm={confirmDelete}
           onCancel={() => setDeleting(false)}
         />

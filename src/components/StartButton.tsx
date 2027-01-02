@@ -5,7 +5,7 @@ import { unlockSound } from '../lib/alert'
 import { useActiveWorkout } from '../lib/useWorkout'
 import { Button } from './Button'
 
-/** Avvia la scheda, o torna all'allenamento già in corso. */
+/** Starts the plan, or goes back to the workout in progress. */
 export function StartButton({ plan }: { plan: Plan }) {
   const navigate = useNavigate()
   const workout = useActiveWorkout()
@@ -14,8 +14,8 @@ export function StartButton({ plan }: { plan: Plan }) {
   async function start() {
     unlockSound()
     await begin(plan)
-    void navigate('/allenamento')
+    void navigate('/workout')
   }
 
-  return <Button onClick={start}>{workout ? 'Riprendi' : 'Inizia'}</Button>
+  return <Button onClick={start}>{workout ? 'Resume' : 'Start'}</Button>
 }

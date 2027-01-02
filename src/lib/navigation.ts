@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useBlocker, useNavigate } from 'react-router'
 
-/** Torna alla schermata precedente, o indietro di più passi. Se l'app è stata aperta direttamente qui, va a quella indicata. */
+/** Goes back to the previous screen, or several steps back. If the app was opened right here, it goes to the given one. */
 export function useGoBack(fallback: string) {
   const navigate = useNavigate()
   return (steps = 1) => {
@@ -10,13 +10,13 @@ export function useGoBack(fallback: string) {
   }
 }
 
-/** Torna ad Allenamenti, che sta sempre all'inizio della cronologia. */
+/** Goes back to Workouts, which is always at the start of the browser history. */
 export function useGoHome() {
   const goBack = useGoBack('/')
   return () => goBack(Math.max(1, window.history.state?.idx ?? 0))
 }
 
-/** Ferma l'uscita da un modulo con modifiche non salvate. Le schermate interne al modulo restano libere. */
+/** Stops leaving a form with unsaved changes. The form's own inner screens stay free. */
 export function useUnsavedChanges(changed: boolean, base: string) {
   const allowed = useRef(false)
   const blocker = useBlocker(({ nextLocation }) => {
@@ -24,7 +24,7 @@ export function useUnsavedChanges(changed: boolean, base: string) {
     return changed && !allowed.current && !inside
   })
   return {
-    /** Da chiamare dopo il salvataggio, prima di uscire. */
+    /** To be called after saving, before leaving. */
     allowExit: () => {
       allowed.current = true
     },
@@ -34,5 +34,5 @@ export function useUnsavedChanges(changed: boolean, base: string) {
   }
 }
 
-/** Indirizzo dell'andamento di un esercizio su una macchina. */
-export const trendPath = (exerciseId: string, machineId: string | null) => `/storico/esercizi/${exerciseId}${machineId ? `/${machineId}` : ''}`
+/** Path of the trend of an exercise on a machine. */
+export const trendPath = (exerciseId: string, machineId: string | null) => `/history/exercises/${exerciseId}${machineId ? `/${machineId}` : ''}`

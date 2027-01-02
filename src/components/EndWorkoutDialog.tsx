@@ -21,10 +21,10 @@ export function EndWorkoutDialog({ workout, onCancel }: { workout: Workout; onCa
 
   return (
     <ConfirmDialog
-      title="Terminare l’allenamento?"
-      text={done === 0 ? 'Non hai registrato nessuna serie, quindi non resterà nello storico.' : `Serie fatte: ${done} su ${sets.length}. Quelle fatte restano salvate.`}
-      confirm="Termina"
-      cancel="Continua"
+      title="End the workout?"
+      text={done === 0 ? 'You have not logged any sets, so it will not appear in your history.' : `Sets done: ${done} of ${sets.length}. The ones you did stay saved.`}
+      confirm="End"
+      cancel="Continue"
       onConfirm={end}
       onCancel={onCancel}
     />

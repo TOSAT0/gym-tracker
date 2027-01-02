@@ -13,12 +13,12 @@ export function MachineDetail() {
   const { state } = useLocation()
   const machines = useList(db.machines)
   const exercises = useList(db.exercises)
-  const goBack = useGoBack('/esercizi')
+  const goBack = useGoBack('/exercises')
   if (!machines || !exercises) return null
   const machine = machines.find((candidate) => candidate.id === id)
-  if (!machine) return <Navigate to="/esercizi" replace />
+  if (!machine) return <Navigate to="/exercises" replace />
   const linked = exercises.filter((exercise) => exercise.machineId === machine.id).sort(byName((exercise) => exercise.name))
-  const edit = `/macchinari/${machine.id}/modifica`
+  const edit = `/machines/${machine.id}/edit`
 
   return (
     <Screen
@@ -26,7 +26,7 @@ export function MachineDetail() {
       onBack={() => goBack(state?.stepsBack)}
       footer={
         <Link className="button button-secondary" to={edit}>
-          Modifica
+          Edit
         </Link>
       }
     >
@@ -35,25 +35,25 @@ export function MachineDetail() {
         <dl className="settings">
           <div>
             <dt>{LOAD_NAMES[machine.loadType]}</dt>
-            <dd>sale di {formatDecimal(machine.loadStep)} kg</dd>
+            <dd>goes up by {formatDecimal(machine.loadStep)} kg</dd>
           </div>
         </dl>
       )}
       {machine.notes && <p className="notes">{machine.notes}</p>}
       <section>
-        <h2>Esercizi con questa macchina</h2>
-        {linked.length === 0 && <p className="hint">Ancora nessuno. Aggiungi quelli che ci fai.</p>}
+        <h2>Exercises on this machine</h2>
+        {linked.length === 0 && <p className="hint">None yet. Add the ones you do on it.</p>}
         <ul className="rows">
           {linked.map((exercise) => (
             <li key={exercise.id}>
-              <ExerciseLink exercise={exercise} to={`/esercizi/${exercise.id}`} detail={[exerciseDetail(exercise), exercise.oneSide && 'Un lato alla volta'].filter(Boolean).join('. ')} />
+              <ExerciseLink exercise={exercise} to={`/exercises/${exercise.id}`} detail={[exerciseDetail(exercise), exercise.oneSide && 'One side at a time'].filter(Boolean).join('. ')} />
             </li>
           ))}
         </ul>
       </section>
-      <Link className="button button-secondary" to={`/esercizi/nuovo/macchinario/${machine.id}`}>
+      <Link className="button button-secondary" to={`/exercises/new/machine/${machine.id}`}>
         <PlusIcon />
-        {linked.length === 0 ? 'Aggiungi un esercizio' : 'Aggiungi un altro esercizio'}
+        {linked.length === 0 ? 'Add an exercise' : 'Add another exercise'}
       </Link>
     </Screen>
   )

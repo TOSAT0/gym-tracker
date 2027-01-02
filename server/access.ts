@@ -17,7 +17,7 @@ const sameHash = (a: string, b: string) => timingSafeEqual(Buffer.from(a, 'hex')
 
 const validPassword = (value: unknown): value is string => typeof value === 'string' && value.length >= MIN_PASSWORD && value.length <= MAX_PASSWORD
 
-/** Codice del dispositivo che fa la richiesta, se è tra quelli collegati. */
+/** Code of the device making the request, if it is one of the linked ones. */
 export async function deviceOf(request: Request, run: Run): Promise<string | null> {
   const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1]
   if (!token) return null
@@ -32,13 +32,13 @@ async function addDevice(run: Run): Promise<Response> {
   return Response.json({ token })
 }
 
-/** Dice se la password è già stata scelta. */
+/** Tells whether the password has already been chosen. */
 export async function readAccess(run: Run): Promise<Response> {
   const [access] = await run(['select 1 from access'])
   return Response.json({ created: access!.length > 0 })
 }
 
-/** Collega un dispositivo. La prima volta sceglie la password, poi la controlla. */
+/** Links a device. The first time it sets the password, then it checks it. */
 export async function enter(request: Request, run: Run): Promise<Response> {
   const body = await readJson(request)
   if (!validPassword(body?.password)) return new Response(null, { status: 400 })
@@ -50,7 +50,7 @@ export async function enter(request: Request, run: Run): Promise<Response> {
     return created!.length > 0 ? addDevice(run) : new Response(null, { status: 409 })
   }
 
-  // Il tentativo si conta prima del controllo, così molte richieste insieme non superano il limite.
+  // The attempt is counted before the check, so many requests at once cannot exceed the limit.
   const [, , failures, access] = await run(
     ["delete from failed_logins where at < now() - interval '15 minutes'"],
     ['insert into failed_logins default values'],
@@ -63,7 +63,7 @@ export async function enter(request: Request, run: Run): Promise<Response> {
   return addDevice(run)
 }
 
-/** Cambia la password e scollega gli altri dispositivi. */
+/** Changes the password and unlinks the other devices. */
 export async function changePassword(request: Request, run: Run): Promise<Response> {
   const device = await deviceOf(request, run)
   if (!device) return new Response(null, { status: 401 })

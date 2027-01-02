@@ -6,16 +6,18 @@ import { NextIcon } from './icons'
 type Props = {
   machine: Machine
   count: number
-  /** Pagina del macchinario. Se manca, tutta la riga apre e chiude gli esercizi. */
+  /** Page of the machine. Without it, the whole row opens and closes the exercises. */
   to?: string
-  /** Mostra sempre gli esercizi, per esempio durante una ricerca. */
+  /** List it belongs to: each one remembers its own open machines. */
+  use?: string
+  /** Always shows the exercises, for example during a search. */
   forceOpen: boolean
   children: ReactNode
 }
 
-/** Macchinario con i suoi esercizi, chiusi finché non si tocca la freccia. Lo stato vale fino alla chiusura dell'app. */
-export function MachineCard({ machine, count, to, forceOpen, children }: Props) {
-  const key = `${to ? 'macchina' : 'scelta'}-aperta-${machine.id}`
+/** Machine with its exercises, hidden until the arrow is tapped. The state lasts until the app is closed. */
+export function MachineCard({ machine, count, to, use = to ? 'machine' : 'picker', forceOpen, children }: Props) {
+  const key = `${use}-open-${machine.id}`
   const [opened, setOpened] = useState(() => sessionStorage.getItem(key) !== null)
   const id = useId()
   const open = forceOpen || opened
@@ -49,7 +51,7 @@ export function MachineCard({ machine, count, to, forceOpen, children }: Props) 
             {name}
           </Link>
           {expandable && (
-            <button {...toggleProps} className="expand" aria-label={`Esercizi di ${machine.model}: ${count}`}>
+            <button {...toggleProps} className="expand" aria-label={`Exercises of ${machine.model}: ${count}`}>
               {arrow}
             </button>
           )}

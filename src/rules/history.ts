@@ -4,7 +4,7 @@ export type HistoryPoint = {
   workoutId: string
   date: number
   sets: LoggedSet[]
-  /** Carico più alto tra le serie fatte, in kg. */
+  /** Highest load among the sets done, in kg. */
   maxLoad: number
 }
 
@@ -12,15 +12,15 @@ export function doneSets(entry: WorkoutEntry) {
   return entry.sets.filter((set) => set.result !== null)
 }
 
-/** Carico più alto tra le serie fatte. Null se non ce ne sono. */
+/** Highest load among the sets done. Null if there are none. */
 export function maxLoad(sets: LoggedSet[]): number | null {
   const loads = sets.flatMap((set) => (set.result ? [set.result.load] : []))
   return loads.length > 0 ? Math.max(...loads) : null
 }
 
 /**
- * Storico di un esercizio su una macchina, dal più vecchio.
- * Lo stesso esercizio su un'altra macchina ha uno storico a parte.
+ * History of an exercise on a machine, oldest first.
+ * The same exercise on another machine has its own history.
  */
 export function exerciseHistory(workouts: Workout[], exerciseId: string, machineId: string | null): HistoryPoint[] {
   return workouts
@@ -37,15 +37,15 @@ export function exerciseHistory(workouts: Workout[], exerciseId: string, machine
 
 export const isFinished = ({ finishedAt, deletedAt }: Workout) => finishedAt !== null && deletedAt === null
 
-/** Allenamenti finiti, dal più recente. */
+/** Finished workouts, most recent first. */
 export const finishedWorkouts = (workouts: Workout[]) => workouts.filter(isFinished).toSorted((a, b) => b.startedAt - a.startedAt)
 
-/** Esercizi con almeno una serie fatta. */
+/** Exercises with at least one set done. */
 export const doneEntries = ({ entries }: Workout) => entries.filter((entry) => doneSets(entry).length > 0)
 
 export const durationMinutes = ({ startedAt, finishedAt }: Workout) => Math.max(1, Math.round(((finishedAt ?? startedAt) - startedAt) / 60000))
 
-/** Cosa seguire nel tempo: il carico, oppure secondi o ripetizioni se l'esercizio si fa senza peso. */
+/** What to follow over time: the load, or seconds or reps if the exercise uses no weight. */
 export type Measure = 'load' | 'seconds' | 'reps'
 
 export function measureOf(points: HistoryPoint[]): Measure {
@@ -57,7 +57,7 @@ export const bestOf = ({ sets }: HistoryPoint, measure: Measure) => Math.max(...
 
 export type TrainedExercise = { exerciseId: string; machineId: string | null; name: string; lastAt: number }
 
-/** Esercizi già svolti, separati per macchina, con il nome più recente. */
+/** Exercises already done, split by machine, with their most recent name. */
 export function trainedExercises(workouts: Workout[]): TrainedExercise[] {
   const found = new Map<string, TrainedExercise>()
   for (const workout of finishedWorkouts(workouts)) {

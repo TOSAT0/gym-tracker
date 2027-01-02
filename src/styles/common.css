@@ -1,0 +1,441 @@
+@font-face {
+  font-family: Roboto;
+  src: url('@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Google Sans Flex';
+  src: url('@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2') format('woff2');
+  font-weight: 1 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+.screen {
+  overflow-x: hidden;
+  scrollbar-width: none;
+  padding-top: 0;
+}
+.screen > .screen-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+}
+a,
+button,
+.row,
+.set-row {
+  position: relative;
+}
+:is(
+  .button,
+  .row,
+  .icon-button,
+  .nav-link,
+  .small-button,
+  .tabs > *,
+  .chips > *,
+  .set-check,
+  .add-set,
+  .expand,
+  .round,
+  .text-button,
+  .exercise-nav > *,
+  .stepper button
+)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+:is(
+    .button,
+    .row,
+    .icon-button,
+    .nav-link,
+    .small-button,
+    .tabs > *,
+    .chips > *,
+    .set-check,
+    .add-set,
+    .expand,
+    .round,
+    .text-button,
+    .exercise-nav > *,
+    .stepper button
+  ):active::after {
+  opacity: 0.12;
+  transition: none;
+}
+.icon-button {
+  background: none;
+  border-radius: 24px;
+}
+.text-button {
+  text-decoration: none;
+}
+.sheet .text-button,
+.form .text-button,
+.screen > .text-button {
+  color: var(--accent-text);
+}
+.button,
+.set,
+.set.current,
+.next-step,
+.chips > :is(button, a),
+.chips > :is(button, a)[aria-pressed='true'] {
+  border: 0;
+}
+.add-set {
+  border: 0;
+  color: var(--accent-text);
+}
+.search,
+.field input,
+.field textarea {
+  border: 0;
+  background: var(--surface);
+}
+.nav,
+.screen-footer,
+.exercise-nav {
+  border: 0;
+}
+.screen-footer {
+  padding-bottom: 16px;
+  position: relative;
+}
+.exercise-nav > * {
+  border: 0 !important;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.check-line input {
+  appearance: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--accent);
+  margin: 0;
+  position: relative;
+}
+.check-line input::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: #fff var(--tick) center/18px no-repeat;
+}
+.workout-bar .round {
+  border: 0;
+  background: var(--text);
+  color: var(--accent-deep);
+}
+.sheet {
+  padding: 36px 24px 24px;
+  border-radius: 28px 28px 0 0;
+}
+.sheet::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--outline);
+}
+.sheet .button-secondary {
+  background: var(--line);
+}
+.trend svg {
+  overflow: visible;
+}
+.dot {
+  border-radius: 50%;
+}
+.rows > li:last-child {
+  border: 0;
+}
+.exercise-nav strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen > :not(.screen-header) {
+    animation: enter 0.3s cubic-bezier(0.05, 0.7, 0.1, 1);
+  }
+  .sheet[open] {
+    animation: sale 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes sale {
+  from {
+    transform: translateY(60%);
+  }
+}
+.planned-values {
+  gap: 1px;
+  word-spacing: 0.12em;
+}
+.screen-footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 20px;
+  background: linear-gradient(transparent, var(--bg));
+  pointer-events: none;
+}
+[data-width~='narrow'] {
+  .exercise-nav > * {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    gap: 2px !important;
+  }
+  .exercise-nav strong {
+    font-size: 12.5px !important;
+    letter-spacing: -0.03em !important;
+  }
+  .search {
+    gap: 8px !important;
+    padding: 0 12px !important;
+  }
+  .search input,
+  .search input::placeholder {
+    font-size: 14px !important;
+    letter-spacing: -0.02em !important;
+  }
+}
+.screen > .screen-header.highlighted {
+  background: var(--selected);
+  padding-left: 20px;
+  padding-right: 20px;
+  margin-bottom: 0;
+}
+.check-line input:not(:checked) {
+  background: var(--line);
+}
+.check-line input:not(:checked)::after {
+  left: 4px;
+  right: auto;
+  background: var(--muted);
+}
+.check-line.advice input {
+  width: 22px;
+  height: 22px;
+  margin: 0 6px;
+  border-radius: 5px;
+  flex: none;
+  background: var(--accent);
+}
+.check-line.advice input::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
+    center/20px no-repeat;
+}
+.option-card,
+.levels button,
+.set.warmup,
+.set.warmup.current {
+  border: 0;
+}
+.option-card {
+  position: relative;
+}
+.option-card:has(:checked) {
+  background: var(--selected);
+}
+.option-card input {
+  appearance: none;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+}
+.option-card input:checked,
+.radio-list input:checked {
+  border: 2px solid var(--accent-text);
+  background: radial-gradient(circle, var(--accent-text) 0 5px, transparent 5.5px);
+}
+.radio-list label {
+  border: 0;
+}
+.set.warmup {
+  background: none;
+}
+.set.warmup.current {
+  background: var(--surface);
+}
+.dialog {
+  border: 0;
+  border-radius: 28px;
+  padding: 24px;
+}
+.dialog .button-secondary {
+  background: var(--line);
+}
+.full-sheet .screen-header {
+  margin: 0;
+}
+.levels button::after,
+.option-card::after,
+.pick::after,
+.heads-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.levels button,
+.pick,
+.heads-link {
+  position: relative;
+}
+:is(.levels button, .option-card, .pick, .heads-link):active::after {
+  opacity: 0.12;
+  transition: none;
+}
+.index {
+  border: 0;
+}
+.legend i {
+  border-radius: 50%;
+}
+.sortable > li,
+.sortable > li .row {
+  background: transparent;
+}
+.radio-list input:checked {
+  border-width: 2px;
+}
+.settings > div {
+  position: relative;
+}
+.field:has(input[type='search']) > span {
+  position: static;
+}
+.chips > :is(button, a) {
+  border: 0 !important;
+}
+.field select {
+  appearance: none;
+  border: 0;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a4b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")
+    right 16px center/20px no-repeat;
+  width: 100%;
+}
+.warmup-head .text-button {
+  min-height: 44px;
+  margin: -6px 0;
+}
+.option-card:has(:checked) .band {
+  fill: var(--line);
+}
+.sets > li:has(> .warmup-head),
+.sets > .warmup-head {
+  background: none !important;
+}
+.settings > div:only-child {
+  grid-column: 1/-1;
+  justify-self: start;
+}
+[data-width~='narrow'] {
+  .planned-values .stepper {
+    width: 138px;
+    margin-right: 2px;
+  }
+}
+.colors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 8px;
+}
+.colors label {
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.colors input {
+  appearance: none;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.colors input:checked {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.group h3 {
+  margin: 4px 0 10px;
+}
+
+section:not([class]) > h2 {
+  margin-bottom: 10px;
+}
+
+[data-width~='tight'] {
+  .planned-values:has(.stepper) {
+    font-size: 17px;
+  }
+  .planned-values .stepper {
+    width: 118px;
+  }
+  .planned-values .stepper button {
+    width: 36px;
+    height: 40px;
+  }
+  .chips {
+    gap: 6px;
+  }
+  .chips > * {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .search input,
+  .search input::placeholder {
+    font-size: 13px !important;
+  }
+  .workout-bar-main strong {
+    font-size: 14px;
+  }
+}
+
+.full-sheet .body-figure {
+  max-width: 100%;
+  height: auto;
+}

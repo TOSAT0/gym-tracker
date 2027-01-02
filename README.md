@@ -1,15 +1,28 @@
 # Gym
 
-A personal web app for tracking gym workouts. It is used on a phone, works offline and has an Italian interface.
+A personal web app for tracking gym workouts. It is used on a phone, works offline and keeps its data on the device.
 
 - Workout plans with rep ranges, loads and rest times.
 - Guided workouts, one set at a time, with rest timers.
 - Workout history, load charts and weekly sets per muscle.
+- Warm-up sets, and similar exercises to choose from when a machine is busy.
 - Suggestions on when to increase the load.
 - Machines of any brand, each with its own exercises and settings.
+- Body weight, measurements and related indices.
+- Three styles, six colours and adjustable zoom.
 - Optional online backup, protected by a password.
 
-Built with React, TypeScript and Vite. Data is stored on the device in IndexedDB.
+Built with React, TypeScript and Vite. Data is stored in IndexedDB.
+
+| Plans, Glass style | Guided workout | Load trend |
+| --- | --- | --- |
+| ![List of workout plans](docs/plans.png) | ![Workout with a rest timer](docs/workout.png) | ![Chart of an exercise](docs/trend.png) |
+
+| Weekly sets | Exercises | Body weight, Pixel style |
+| --- | --- | --- |
+| ![Sets per muscle compared with the goals](docs/muscles.png) | ![Machines and exercises](docs/exercises.png) | ![Chart of body weight](docs/body.png) |
+
+The screenshots use sample data.
 
 ## Development
 
@@ -29,7 +42,7 @@ Without a database, follow only steps 1 and 3 and leave out the environment vari
 1. Fork this repository on GitHub.
 2. Create a project on [Neon](https://neon.com), open its SQL Editor and run the contents of `server/schema.sql` once. Then click **Connect** and copy the connection string, with connection pooling on.
 3. On [Vercel](https://vercel.com/new), import your fork. Add an environment variable named `DATABASE_URL` with the connection string as its value, for the Production environment only, then deploy. If you add it later, redeploy for it to take effect.
-4. Open the address of your app right away, go to Impostazioni > Copia online and choose a password. **The first person to open that page chooses it**, so do not share the address before this step.
+4. Open the address of your app right away, go to Settings > Data and backups > Online copy and choose a password. **The first person to open that page chooses it**, so do not share the address before this step.
 5. On Android, open the address in Chrome and install the app from the browser menu. On any other device, enter the same password to get your data.
 
 Keep the connection string private: it gives full access to your data. Never commit it; files starting with `.env` are already ignored by Git.
@@ -38,14 +51,12 @@ The functions run in Frankfurt (`fra1`). If your database is in another region, 
 
 To reset a forgotten password when no device is connected any more, run `delete from access; delete from devices;` in the SQL Editor and choose a new one in the app. Your data stays.
 
-## Starting data
+## Getting started
 
-A new installation includes a list of machines and exercises and two example plans without loads. They are in `src/data/presets.ts` and `src/data/presetPlans.ts`.
-
-Machine names and brands belong to their owners. This project is not affiliated with them.
+The app starts empty. Add the machines of your gym in Exercises, then the exercises you do on each one, and create a plan in Workouts. Only the list of muscles and the body figure are built in.
 
 ## License
 
 The code is under the [MIT License](LICENSE), except for the muscle figure.
 
-The muscle figure in `src/components/bodyShapes.ts` is a modified version of the muscle map by [Humanome](https://humanome.co/muscle-map), from Z-Anatomy and BodyParts3D. It is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and modified versions must keep the credit and the same license. See `public/licenze.txt`.
+The muscle figure in `src/components/bodyShapes.ts` is a modified version of the muscle map by [Humanome](https://humanome.co/muscle-map), from Z-Anatomy and BodyParts3D. It is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and modified versions must keep the credit and the same license. Icons and fonts have their own licenses. See `public/licences.txt`.

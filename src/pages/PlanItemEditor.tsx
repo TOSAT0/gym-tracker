@@ -4,11 +4,13 @@ import { Button } from '../components/Button'
 import { Choice } from '../components/Choice'
 import { Screen } from '../components/Screen'
 import { PlannedSets } from '../components/PlannedSets'
-import { TimeStepper } from '../components/Stepper'
+import { NumberStepper, TimeStepper } from '../components/Stepper'
 import type { Exercise, Machine, Mode, PlanItem, PlannedSet } from '../data/types'
 import { exerciseSummary } from '../lib/labels'
 import { useGoBack } from '../lib/navigation'
 import { DEFAULT_TARGET, withRange } from '../lib/plans'
+import { formatDecimal } from '../lib/text'
+import { canWarmUp, MAX_WARMUP, WARMUP_REPS, warmupSets } from '../rules/warmup'
 
 type Props = {
   base: string
@@ -22,9 +24,9 @@ type Props = {
 export function PlanItemEditor({ base, items, exerciseOf, machineOf, onChange, onRemove }: Props) {
   const index = Number(useParams().index)
   const goBack = useGoBack(base)
-  /** Valori dell'altra modalità, per ritrovarli se si torna indietro. */
+  /** Values of the other mode, to get them back when returning to it. */
   const otherTargets = useRef<Pick<PlannedSet, 'target' | 'targetMax'>[]>([])
-  /** Serie con l'intervallo, per ritrovarlo se si toglie e si rimette. */
+  /** Sets with their range, to get it back when it is turned off and on. */
   const ranges = useRef<PlannedSet[]>([])
   const [removed, setRemoved] = useState(false)
   const item = items[index]
@@ -37,6 +39,14 @@ export function PlanItemEditor({ base, items, exerciseOf, machineOf, onChange, o
   const { mode, sets } = item
   const range = mode === 'reps' && sets.some(({ targetMax }) => targetMax !== undefined)
   const change = (part: Partial<PlanItem>) => onChange(index, { ...item, ...part })
+
+  const warmup = item.warmup ?? 0
+
+  function changeWarmup(count: number) {
+    const next: PlanItem = { ...item!, warmup: count }
+    if (count === 0) delete next.warmup
+    onChange(index, next)
+  }
 
   function changeMode(next: Mode) {
     if (next === mode) return
@@ -62,7 +72,7 @@ export function PlanItemEditor({ base, items, exerciseOf, machineOf, onChange, o
       onBack={() => goBack()}
       footer={
         <Button type="submit" form="plan-item-form">
-          Fatto
+          Done
         </Button>
       }
     >
@@ -77,23 +87,45 @@ export function PlanItemEditor({ base, items, exerciseOf, machineOf, onChange, o
         {!onlyTime && (
           <Choice<Mode>
             variant="tabs"
-            label="Come si misura"
+            label="How it is measured"
             value={mode}
             onChange={changeMode}
             options={[
-              { value: 'reps', label: 'Ripetizioni' },
-              { value: 'time', label: 'Tempo' },
+              { value: 'reps', label: 'Reps' },
+              { value: 'time', label: 'Time' },
             ]}
           />
         )}
         {mode === 'reps' && (
           <label className="check-line">
             <span>
-              Intervallo
-              <small>{range ? 'L’obiettivo è il massimo in tutte le serie' : 'Il numero è l’obiettivo da fare in tutte le serie'}</small>
+              Range
+              <small>{range ? 'The goal is the top of the range in every set' : 'The number is the goal for every set'}</small>
             </span>
             <input type="checkbox" checked={range} onChange={(event) => changeRange(event.target.checked)} />
           </label>
+        )}
+        {canWarmUp(exercise, mode) && (
+          <section className="group">
+            <h2>Warm-up</h2>
+            <div className="rest-line">
+              <span>
+                Warm-up sets
+                <small>They do not count in the history</small>
+              </span>
+              <NumberStepper label="Warm-up sets" integer min={0} max={MAX_WARMUP} value={warmup} onChange={changeWarmup} />
+            </div>
+            {warmup > 0 && (
+              <ul className="warmup-list">
+                {warmupSets(warmup, sets[0]!.load, exercise, machine).map(({ share, load }) => (
+                  <li key={share}>
+                    <strong>{load > 0 ? `${WARMUP_REPS} x ${formatDecimal(load)} kg` : `${WARMUP_REPS} reps`}</strong>
+                    {share * 100}% of the weight
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
         <section className="group">
           <PlannedSets {...{ mode, range, sets, exercise }} onChange={(changed) => change({ sets: changed })} />
@@ -101,21 +133,21 @@ export function PlanItemEditor({ base, items, exerciseOf, machineOf, onChange, o
         {mode === 'time' && !onlyTime && (
           <label className="check-line">
             <span>
-              Segna anche le ripetizioni
-              <small>Finito il tempo scrivi quante ne hai fatte, per esempio i piegamenti in 45 secondi</small>
+              Log the reps too
+              <small>When the time is up you enter how many you did, for example push-ups in 45 seconds</small>
             </span>
             <input type="checkbox" checked={item.askReps} onChange={(event) => change({ askReps: event.target.checked })} />
           </label>
         )}
         <section className="group">
-          <h2>Pause</h2>
+          <h2>Rests</h2>
           <div className="rest-line">
-            <span>Tra le serie</span>
-            <TimeStepper label="Pausa tra le serie" min={0} step={15} value={item.restBetweenSets} onChange={(restBetweenSets) => change({ restBetweenSets })} />
+            <span>Between sets</span>
+            <TimeStepper label="Rest between sets" min={0} step={15} value={item.restBetweenSets} onChange={(restBetweenSets) => change({ restBetweenSets })} />
           </div>
           <div className="rest-line">
-            <span>Dopo l’esercizio</span>
-            <TimeStepper label="Pausa dopo l’esercizio" min={0} step={15} value={item.restAfter} onChange={(restAfter) => change({ restAfter })} />
+            <span>After the exercise</span>
+            <TimeStepper label="Rest after the exercise" min={0} step={15} value={item.restAfter} onChange={(restAfter) => change({ restAfter })} />
           </div>
         </section>
         <button
@@ -127,7 +159,7 @@ export function PlanItemEditor({ base, items, exerciseOf, machineOf, onChange, o
             goBack()
           }}
         >
-          Togli dalla scheda
+          Remove from the plan
         </button>
       </form>
     </Screen>

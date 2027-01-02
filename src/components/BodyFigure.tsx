@@ -1,4 +1,4 @@
-import { headIds, muscleInfo } from '../data/muscles'
+import { headIds, type MuscleId, muscleInfo } from '../data/muscles'
 import type { MuscleTarget } from '../data/types'
 import { headLevels, LEVEL_NAMES, topLevel } from '../rules/activation'
 import { BACK, FRONT, VIEW_WIDTH } from './bodyShapes'
@@ -21,9 +21,9 @@ function colors(targets: MuscleTarget[]): React.CSSProperties {
 }
 
 const describe = (targets: MuscleTarget[]) =>
-  `Corpo fronte e retro. ${targets.map((target) => `${muscleInfo(target.muscle).name} ${LEVEL_NAMES[topLevel(target)].toLowerCase()}`).join(', ')}`
+  `Front and back of the body. ${targets.map((target) => `${muscleInfo(target.muscle).name} ${LEVEL_NAMES[topLevel(target)].toLowerCase()}`).join(', ')}`
 
-/** Forme condivise da tutte le figure. Va inserito una volta sola nella pagina. */
+/** Shapes shared by all figures. Must be placed once in the page. */
 export function BodySprite() {
   return (
     <svg className="sprite" aria-hidden="true">
@@ -47,15 +47,30 @@ export function BodySprite() {
   )
 }
 
+type FigureProps = { label: string; style: React.CSSProperties; width: number }
+
+const Figure = ({ label, style, width }: FigureProps) => (
+  <svg className="body-figure" role="img" aria-label={label} width={width} viewBox={`0 20 ${VIEW_WIDTH * 2} 975`} style={style}>
+    <use href={`#${SPRITE_ID}`} />
+  </svg>
+)
+
 type Props = {
   targets: MuscleTarget[]
   width: number
 }
 
-export function BodyFigure({ targets, width }: Props) {
-  return (
-    <svg className="body-figure" role="img" aria-label={describe(targets)} width={width} viewBox={`0 20 ${VIEW_WIDTH * 2} 975`} style={colors(targets)}>
-      <use href={`#${SPRITE_ID}`} />
-    </svg>
+export const BodyFigure = ({ targets, width }: Props) => <Figure label={describe(targets)} style={colors(targets)} width={width} />
+
+type MapProps = { label: string; muscles: { muscle: MuscleId; color: string }[]; width: number }
+
+/** Figure with one colour per muscle, the same in all its parts. */
+export function BodyMap({ label, muscles, width }: MapProps) {
+  const style = Object.fromEntries(
+    muscles.flatMap(({ muscle, color }) => {
+      const heads = headIds(muscle)
+      return (heads.length > 0 ? heads.map((head) => `${muscle}.${head}`) : [muscle]).map((region) => [variable(region), color])
+    }),
   )
+  return <Figure label={label} style={style} width={width} />
 }

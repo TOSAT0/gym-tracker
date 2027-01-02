@@ -6,7 +6,7 @@ type Props = {
   points: TrendPoint[]
   label: string
   format: (value: number) => string
-  /** Spiega il valore, quando il nome non basta. */
+  /** Explains the value, when its name is not enough. */
   note?: string
 }
 
@@ -19,7 +19,7 @@ const BOTTOM = 28
 
 const STEPS = [1, 2, 2.5, 5, 10, 15, 20, 25, 30, 50, 60, 100, 120, 200, 300, 500, 600, 1000, 2000, 5000]
 
-/** Linee orizzontali a valori tondi che contengono tutti i punti. */
+/** Horizontal lines at round values that contain all the points. */
 export function ticks(values: number[]): number[] {
   const low = Math.min(...values)
   const high = Math.max(...values)
@@ -29,7 +29,7 @@ export function ticks(values: number[]): number[] {
   return Array.from({ length: last - first + 1 }, (_, index) => (first + index) * step)
 }
 
-/** Andamento nel tempo. Toccando il grafico si legge il valore di un allenamento. */
+/** Trend over time. Tapping the chart shows the value of a workout. */
 export function TrendChart({ points, label, format, note }: Props) {
   const [chosen, setChosen] = useState<number | null>(null)
   const selected = Math.min(chosen ?? points.length - 1, points.length - 1)

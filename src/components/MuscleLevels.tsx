@@ -23,9 +23,9 @@ export function MuscleFigure({ muscles, width }: { muscles: MuscleTarget[]; widt
   )
 }
 
-/** Muscoli coinvolti, in sola lettura. */
+/** Muscles involved, read only. */
 export function MuscleSummary({ muscles, width = 270 }: { muscles: MuscleTarget[]; width?: number }) {
-  if (muscles.length === 0) return <p className="hint">Nessun muscolo indicato. Li aggiungi da Modifica.</p>
+  if (muscles.length === 0) return <p className="hint">No muscles yet. Add them from Edit.</p>
   return (
     <>
       <MuscleFigure muscles={muscles} width={width} />
@@ -45,7 +45,7 @@ export function MuscleSummary({ muscles, width = 270 }: { muscles: MuscleTarget[
 type LevelsProps = {
   muscles: MuscleTarget[]
   onChange: (muscles: MuscleTarget[]) => void
-  /** Indirizzo delle schermate per aggiungere un muscolo o scegliere i fasci. */
+  /** Path of the screens to add a muscle or choose its parts. */
   base: string
 }
 
@@ -63,16 +63,16 @@ export function MuscleLevels({ muscles, onChange, base }: LevelsProps) {
             <li key={target.muscle} className="muscle-edit">
               <div>
                 <strong>{name}</strong>
-                <button type="button" className="text-button" aria-label={`Togli ${name}`} onClick={() => drop(target.muscle)}>
-                  Togli
+                <button type="button" className="text-button" aria-label={`Remove ${name}`} onClick={() => drop(target.muscle)}>
+                  Remove
                 </button>
               </div>
-              <LevelPicker label={`Attivazione di ${name}`} value={typeof target.level === 'string' ? target.level : null} onChange={(level) => replace(makeTarget(target.muscle, level))} />
+              <LevelPicker label={`Activation of ${name}`} value={typeof target.level === 'string' ? target.level : null} onChange={(level) => replace(makeTarget(target.muscle, level))} />
               {heads && (
                 <Link className="heads-link" to={`${base}/${target.muscle}`}>
                   <span>
                     {uniform
-                      ? 'Tutti i fasci'
+                      ? 'All parts'
                       : muscleLines(target).map((line) => (
                           <span key={line.key} className="muscle-label">
                             <i className={`dot level-${line.level}`} role="img" aria-label={LEVEL_NAMES[line.level]} />
@@ -87,9 +87,9 @@ export function MuscleLevels({ muscles, onChange, base }: LevelsProps) {
           )
         })}
       </ul>
-      <Link className="button button-secondary" to={`${base}/aggiungi`}>
+      <Link className="button button-secondary" to={`${base}/add`}>
         <PlusIcon />
-        Aggiungi un muscolo
+        Add a muscle
       </Link>
     </div>
   )
@@ -100,8 +100,8 @@ export function MusclesCard({ muscles, to }: { muscles: MuscleTarget[]; to: stri
     <Link className="muscles-card" to={to}>
       <BodyFigure targets={muscles} width={104} />
       <span className="row-text">
-        <strong>Muscoli</strong>
-        {muscles.length === 0 && <span>Ancora da scegliere</span>}
+        <strong>Muscles</strong>
+        {muscles.length === 0 && <span>Not chosen yet</span>}
         {byActivation(muscles).map((target) => (
           <span key={target.muscle} className="muscle-label">
             <i className={`dot level-${topLevel(target)}`} />
@@ -109,7 +109,7 @@ export function MusclesCard({ muscles, to }: { muscles: MuscleTarget[]; to: stri
           </span>
         ))}
       </span>
-      <strong className="change">{muscles.length === 0 ? 'Scegli' : 'Cambia'}</strong>
+      <strong className="change">{muscles.length === 0 ? 'Choose' : 'Change'}</strong>
     </Link>
   )
 }

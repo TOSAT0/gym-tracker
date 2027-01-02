@@ -57,7 +57,7 @@ function Grid({ values, y, hideNear }: { values: number[]; y: (value: number) =>
   ))
 }
 
-/** L'obiettivo cambia se cambiano le serie, quindi ogni carico ha il suo. */
+/** The goal changes when the sets change, so each load has its own. */
 function Goals({ points, y }: { points: RepsPoint[]; y: (value: number) => number }) {
   const last = points.at(-1)!.goal
   return (
@@ -73,13 +73,13 @@ function Goals({ points, y }: { points: RepsPoint[]; y: (value: number) => numbe
   )
 }
 
-const repsText = ({ reps, load, mixed }: RepsPoint) => `${reps.join(', ')}${load > 0 && !mixed ? ` x ${kg(load)}` : ' rip.'}`
+const repsText = ({ reps, load, mixed }: RepsPoint) => `${reps.join(', ')}${load > 0 && !mixed ? ` x ${kg(load)}` : ' reps'}`
 
 const describe = (points: RepsPoint[]) => points.map((point) => `${formatDate(point.date)} ${repsText(point)}`).join('; ')
 
-const progress = ({ total, goal, reached }: RepsPoint) => (reached ? 'Obiettivo raggiunto in tutte le serie' : `${total} ripetizioni, obiettivo ${goal}`)
+const progress = ({ total, goal, reached }: RepsPoint) => (reached ? 'Goal reached in every set' : `${total} reps, goal ${goal}`)
 
-/** Ripetizioni totali divise per carico: salgono fino all'obiettivo e ripartono quando il carico aumenta. */
+/** Total reps split by load: they climb to the goal and start again when the load goes up. */
 export function StepsChart({ points }: Props) {
   const { selected, choose } = useSelected(points)
   const point = points[selected]!
@@ -94,7 +94,7 @@ export function StepsChart({ points }: Props) {
         <strong>{repsText(point)}</strong>
         <span>{progress(point)}</span>
       </figcaption>
-      <Plot label={`Ripetizioni per carico: ${describe(points)}`} height={222} {...{ points, choose }}>
+      <Plot label={`Reps by load: ${describe(points)}`} height={222} {...{ points, choose }}>
         {groupByLoad(points).map(({ load, start, points: group }, index) => {
           const width = slot(points) * group.length
           const x = LEFT + slot(points) * start
@@ -123,7 +123,7 @@ export function StepsChart({ points }: Props) {
   )
 }
 
-/** Una linea per ogni carico usato, se sono pochi e ben distanti. */
+/** One line per load used, if they are few and well apart. */
 function loadLines(points: RepsPoint[]): number[] {
   const used = [...new Set(points.map(({ load }) => load))].toSorted((a, b) => a - b)
   const range = used.at(-1)! - used[0]!
@@ -131,7 +131,7 @@ function loadLines(points: RepsPoint[]): number[] {
   return used.length > 1 && apart ? used : ticks(used)
 }
 
-/** Carico e ripetizioni in due riquadri, con gli stessi allenamenti uno sotto l'altro. */
+/** Load and reps in two panels, with the same workouts one below the other. */
 export function LoadAndRepsCharts({ points }: Props) {
   const { selected, choose } = useSelected(points)
   const point = points[selected]!
@@ -148,10 +148,10 @@ export function LoadAndRepsCharts({ points }: Props) {
       {points.some(({ load }) => load > 0) && (
         <figure className="trend">
           <figcaption>
-            <span>Peso, {date}</span>
+            <span>Weight, {date}</span>
             <strong>{kg(point.load)}</strong>
           </figcaption>
-          <Plot label={`Peso: ${points.map(({ load }) => kg(load)).join(', ')}`} height={124} {...{ points, choose }}>
+          <Plot label={`Weight: ${points.map(({ load }) => kg(load)).join(', ')}`} height={124} {...{ points, choose }}>
             <Grid values={loads} y={loadY} />
             <line className="cursor" x1={centre(points, selected)} x2={centre(points, selected)} y1={8} y2={100} />
             <polyline
@@ -164,11 +164,11 @@ export function LoadAndRepsCharts({ points }: Props) {
       )}
       <figure className="trend">
         <figcaption>
-          <span>Ripetizioni, {date}</span>
+          <span>Reps, {date}</span>
           <strong>{point.reps.join(', ')}</strong>
           <span>{progress(point)}</span>
         </figcaption>
-        <Plot label={`Ripetizioni: ${describe(points)}`} height={156} {...{ points, choose }}>
+        <Plot label={`Reps: ${describe(points)}`} height={156} {...{ points, choose }}>
           <Grid values={[0, Math.round(points.at(-1)!.goal / 2)]} y={repsY} />
           <Goals {...{ points, y: repsY }} />
           <line className="cursor" x1={centre(points, selected)} x2={centre(points, selected)} y1={8} y2={base} />

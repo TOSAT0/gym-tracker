@@ -1,11 +1,11 @@
-// Disegna le icone dell'app e le salva in public come PNG.
+// Draws the app icons and saves them in public as PNG files.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { crc32, deflateSync } from 'node:zlib'
 
 const BACKGROUND = [14, 13, 18]
 const VIOLET = [116, 67, 230]
 const LIGHT = [185, 163, 255]
-// x, y, larghezza, altezza, raggio, colore, su una griglia di 512
+// x, y, width, height, radius, colour, on a 512 grid
 const SHAPES = [
   [120, 206, 32, 100, 12, VIOLET],
   [164, 166, 44, 180, 14, VIOLET],

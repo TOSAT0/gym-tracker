@@ -2,7 +2,7 @@ import { preference } from './preferences'
 
 let audio: AudioContext | undefined
 
-/** Il browser permette i suoni solo dopo un tocco: va chiamata mentre se ne gestisce uno. */
+/** Browsers allow sounds only after a tap: call it while handling one. */
 export function unlockSound() {
   audio ??= new AudioContext()
   if (audio.state !== 'running') audio.resume().catch(() => {})
@@ -28,7 +28,7 @@ export function playSound() {
 
 export const vibrate = () => navigator.vibrate?.([300, 150, 300])
 
-/** Avvisa che un tempo è finito, secondo le impostazioni. */
+/** Signals that a time is over, according to the settings. */
 export function signal() {
   if (preference('sound')) playSound()
   if (preference('vibration')) vibrate()

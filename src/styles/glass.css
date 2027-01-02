@@ -1,0 +1,307 @@
+:root[data-style='glass'] {
+  --font: Figtree, system-ui, sans-serif;
+  --font-number: Figtree, system-ui, sans-serif;
+  --muted: #c3c0cc;
+  --glass: rgb(255 255 255 / 7.5%);
+  --glass-strong: rgb(255 255 255 / 13%);
+  --edge: inset 0 1px rgb(255 255 255 / 13%), inset 0 0 0 1px rgb(255 255 255 / 5%);
+  --nav-height: 80px;
+  --bar-height: 90px;
+}
+/* :where adds no weight to the selectors. */
+:where([data-style='glass']) {
+  body,
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+  .app,
+  .full-sheet {
+    background:
+      radial-gradient(340px 300px at 92% 4%, color-mix(in srgb, var(--accent) 52%, transparent), transparent),
+      radial-gradient(380px 360px at 0 62%, color-mix(in srgb, var(--accent-deep) 75%, transparent), transparent), var(--bg);
+  }
+  h1,
+  h2,
+  .section-toggle,
+  .row-text strong,
+  .exercise-now strong,
+  .exercise-nav strong,
+  .workout-bar-main strong,
+  .set-values strong,
+  .planned-values,
+  .day strong,
+  .best,
+  .button,
+  .small-button,
+  .tabs > *,
+  .chips > *,
+  .stepper input,
+  .stepper output {
+    font-weight: 600;
+  }
+  .screen > .screen-header {
+    background: none;
+  }
+  .screen > .screen-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -12px;
+    z-index: -1;
+    backdrop-filter: blur(16px);
+    mask: linear-gradient(#000 75%, transparent);
+  }
+  .screen > .screen-header.highlighted {
+    background: color-mix(in srgb, var(--accent-deep) 80%, transparent);
+  }
+  .screen-header:has(> .icon-button:first-child) {
+    padding-left: 4px;
+  }
+
+  .card,
+  .cards > li,
+  .check-line,
+  .chips > :is(button, a),
+  .index,
+  .muscles-card,
+  .next-step,
+  .option-card,
+  .rest-line,
+  .rows,
+  .search,
+  .set,
+  .settings > div,
+  .tabs,
+  .totals > div,
+  .trend {
+    background: var(--glass);
+    box-shadow: var(--edge);
+  }
+  .card,
+  .cards > li,
+  .check-line,
+  .index,
+  .muscles-card,
+  .next-step,
+  .option-card,
+  .rest-line,
+  .rows,
+  .settings > div,
+  .totals > div,
+  .trend {
+    border-radius: 20px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .set {
+    border-radius: 20px;
+  }
+  .cards {
+    gap: 8px;
+  }
+  .expand {
+    margin-right: -16px;
+    padding: 0 16px;
+    border-radius: 20px;
+  }
+  .section-toggle > svg {
+    margin-right: 16px;
+  }
+  .machine-exercises > .row {
+    border-color: rgb(255 255 255 / 10%);
+  }
+  .rows {
+    padding: 0;
+    overflow: hidden;
+  }
+  .rows > li {
+    border-color: rgb(255 255 255 / 9%);
+  }
+  .rows .row,
+  .rows > li.row,
+  .rows > li.head,
+  .rows > li.muscle-edit {
+    padding: 10px 16px;
+  }
+  .rows > li.muscle-line {
+    padding: 0 16px;
+  }
+  .option-card:has(:checked),
+  .next-step {
+    background: color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  .search {
+    border-radius: 20px;
+    padding: 0 18px;
+  }
+  .field input,
+  .field textarea {
+    min-height: 60px;
+    padding: 0 16px;
+    border-radius: 18px;
+    background: var(--glass);
+    box-shadow: var(--edge);
+  }
+  .field textarea {
+    padding: 16px;
+  }
+  .field select {
+    min-height: 60px;
+    padding: 0 44px 0 14px;
+    border-radius: 18px;
+    background-color: var(--glass);
+    box-shadow: var(--edge);
+  }
+
+  .button {
+    border-radius: 18px;
+  }
+  .button-primary {
+    box-shadow: inset 0 1px rgb(255 255 255 / 25%);
+  }
+  .button-secondary,
+  .sheet .button-secondary,
+  .dialog .button-secondary,
+  .small-button,
+  .stepper button,
+  .pick {
+    background: var(--glass-strong);
+    box-shadow: var(--edge);
+  }
+  .small-button {
+    border-radius: 16px;
+    color: var(--text);
+  }
+  .stepper button,
+  .pick {
+    border-radius: 15px;
+  }
+  .tabs {
+    border-radius: 20px;
+    padding: 4px;
+  }
+  .tabs > * {
+    border-radius: 16px !important;
+  }
+  .chips > :is(button, a) {
+    border-radius: 16px;
+    padding: 0 16px;
+  }
+  .chips > :is(button, a)[aria-pressed='true'] {
+    background: rgb(255 255 255 / 24%);
+    color: var(--text);
+  }
+  .periods button {
+    padding: 0 13px;
+  }
+  .check-line input:not(:checked) {
+    background: rgb(255 255 255 / 18%);
+  }
+  .levels button {
+    border: 0;
+    border-radius: 14px;
+  }
+  .levels button[aria-pressed='false'] {
+    background: var(--glass-strong);
+  }
+
+  .sets {
+    gap: 8px;
+  }
+  .set-row {
+    padding: 0 12px 0 16px;
+  }
+  .set.current {
+    background: color-mix(in srgb, var(--accent) 42%, transparent);
+    box-shadow:
+      inset 0 1px rgb(255 255 255 / 25%),
+      inset 0 0 0 1px rgb(255 255 255 / 10%);
+  }
+  .set.warmup:not(.current) {
+    background: none;
+    box-shadow: none;
+  }
+  .set-check {
+    border-color: rgb(255 255 255 / 45%);
+  }
+  .add-set {
+    padding: 0 26px 0 42px;
+    color: var(--text);
+  }
+
+  .nav,
+  .exercise-nav {
+    position: relative;
+    z-index: 1;
+    background: rgb(18 16 24 / 62%);
+    backdrop-filter: blur(22px) saturate(1.5);
+    box-shadow: inset 0 1px rgb(255 255 255 / 12%);
+  }
+  .nav {
+    height: var(--nav-height);
+    align-items: center;
+  }
+  .nav-link {
+    gap: 4px;
+  }
+  .nav-link.active {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .nav-link svg {
+    box-sizing: content-box;
+    padding: 3px 16px;
+    border-radius: 16px;
+  }
+  .nav-link.active svg {
+    background: rgb(255 255 255 / 17%);
+  }
+  .screen:has(+ .nav) {
+    margin-bottom: calc(-1 * var(--nav-height));
+    padding-bottom: calc(var(--nav-height) + 24px);
+  }
+  .screen:has(+ .workout-bar) {
+    margin-bottom: calc(-1 * var(--bar-height));
+    padding-bottom: calc(var(--bar-height) + 24px);
+  }
+  .workout-bar {
+    position: relative;
+    z-index: 1;
+    background: color-mix(in srgb, var(--accent-deep) 66%, transparent);
+    backdrop-filter: blur(22px) saturate(1.5);
+    box-shadow: inset 0 1px rgb(255 255 255 / 25%);
+  }
+  .workout-bar-main {
+    padding-left: 16px;
+  }
+  .workout-bar-time {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .workout-bar .round {
+    background: rgb(255 255 255 / 20%);
+    color: #fff;
+  }
+  .workout-bar-left {
+    height: 4px;
+    background: rgb(255 255 255 / 20%);
+  }
+  .screen-footer::before {
+    display: none;
+  }
+
+  .sheet,
+  .dialog {
+    background: rgb(36 32 48 / 76%);
+    backdrop-filter: blur(28px) saturate(1.5);
+    box-shadow: inset 0 1px rgb(255 255 255 / 22%);
+  }
+  :is(.sheet, .dialog)::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+  .drag-handle {
+    margin-left: 4px;
+  }
+  .sortable .row {
+    padding-left: 4px !important;
+  }
+}

@@ -10,7 +10,7 @@ import { unlockSound } from '../lib/alert'
 import { placeName } from '../lib/labels'
 import { trendPath, useGoBack } from '../lib/navigation'
 import { doneSummary } from '../lib/plans'
-import { count, formatDay } from '../lib/text'
+import { count, formatDay, LOCALE } from '../lib/text'
 import { useList } from '../lib/useData'
 import { doneEntries, doneSets, durationMinutes, isFinished } from '../rules/history'
 import { setsPerMuscle, trainedTargets } from '../rules/muscleSets'
@@ -18,34 +18,34 @@ import { setsPerMuscle, trainedTargets } from '../rules/muscleSets'
 export function WorkoutDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const goBack = useGoBack('/storico')
+  const goBack = useGoBack('/history')
   const workouts = useList(db.workouts)
   const exercises = useList(db.exercises)
   const machines = useList(db.machines)
   if (!workouts || !exercises || !machines) return null
   const workout = workouts.find((candidate) => candidate.id === id && isFinished(candidate))
-  if (!workout) return <Navigate to="/storico" replace />
+  if (!workout) return <Navigate to="/history" replace />
   const entries = doneEntries(workout)
   const start = new Date(workout.startedAt)
 
   async function again(done: Workout) {
     unlockSound()
     await repeat(done)
-    void navigate('/allenamento')
+    void navigate('/workout')
   }
 
   return (
     <Screen
       title={workout.name}
-      subtitle={`${formatDay(workout.startedAt)}, ${start.toLocaleTimeString('it', { hour: '2-digit', minute: '2-digit' })}`}
+      subtitle={`${formatDay(workout.startedAt)}, ${start.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}`}
       onBack={() => goBack()}
       footer={
         <>
-          <Link className="button button-secondary" to={`/storico/${workout.id}/modifica`}>
-            Modifica
+          <Link className="button button-secondary" to={`/history/${workout.id}/edit`}>
+            Edit
           </Link>
-          <Link className="button button-secondary" to={`/storico/${workout.id}/riepilogo`}>
-            Riepilogo
+          <Link className="button button-secondary" to={`/history/${workout.id}/summary`}>
+            Summary
           </Link>
         </>
       }
@@ -53,9 +53,9 @@ export function WorkoutDetail() {
       <div className="exercise-now">
         <BodyFigure targets={trainedTargets(setsPerMuscle(entries))} width={112} />
         <div>
-          <strong>{count(durationMinutes(workout), 'minuto', 'minuti')}</strong>
-          <span>{count(entries.length, 'esercizio', 'esercizi')}</span>
-          <span>{entries.flatMap(doneSets).length} serie</span>
+          <strong>{count(durationMinutes(workout), 'minute', 'minutes')}</strong>
+          <span>{count(entries.length, 'exercise', 'exercises')}</span>
+          <span>{count(entries.flatMap(doneSets).length, 'set', 'sets')}</span>
         </div>
       </div>
       <ul className="rows">
@@ -77,7 +77,7 @@ export function WorkoutDetail() {
       </ul>
       {workout.planId === null && !workouts.some(isActive) && (
         <Button variant="secondary" onClick={() => again(workout)}>
-          Ripeti questo allenamento
+          Repeat this workout
         </Button>
       )}
     </Screen>

@@ -1,15 +1,15 @@
 import type { useOnlineCopy } from './onlineCopy'
-import { formatDate } from './text'
+import { formatDate, LOCALE } from './text'
 
-/** Una riga che dice a che punto è la copia online. */
+/** One line on the state of the online copy. */
 export function copyStatus({ linked, lastAt, phase }: ReturnType<typeof useOnlineCopy>): string {
-  if (phase === 'expired') return 'Serve di nuovo la password'
-  if (!linked) return 'Non attiva'
-  if (phase === 'working') return 'Copio i dati…'
-  if (phase === 'offline') return 'Senza rete, riprovo appena torna'
-  if (phase === 'outdated') return 'Aggiorna l’app per continuare a copiare'
-  if (phase === 'failed') return 'Copia non riuscita, riprovo tra poco'
-  if (lastAt === null) return 'Attiva'
+  if (phase === 'expired') return 'Password needed again'
+  if (!linked) return 'Not active'
+  if (phase === 'working') return 'Copying the data…'
+  if (phase === 'offline') return 'Offline, trying again once connected'
+  if (phase === 'outdated') return 'Update the app to keep copying'
+  if (phase === 'failed') return 'Copy failed, trying again soon'
+  if (lastAt === null) return 'Active'
   const today = new Date(lastAt).toDateString() === new Date().toDateString()
-  return `Aggiornata ${today ? 'oggi' : `il ${formatDate(lastAt)}`} alle ${new Date(lastAt).toLocaleTimeString('it', { hour: '2-digit', minute: '2-digit' })}`
+  return `Updated ${today ? 'today' : `on ${formatDate(lastAt)}`} at ${new Date(lastAt).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}`
 }

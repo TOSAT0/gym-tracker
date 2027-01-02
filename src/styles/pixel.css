@@ -1,0 +1,532 @@
+:root[data-style='pixel'] {
+  --font: 'Google Sans Flex', 'Google Sans', system-ui, sans-serif;
+  --font-number: 'Google Sans Flex', 'Google Sans', system-ui, sans-serif;
+  --g: 24px;
+  --p: 4px;
+}
+/* :where adds no weight to the selectors. */
+:where([data-style='pixel']) {
+  body,
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+  h1 {
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  h1.small {
+    font-weight: 500;
+  }
+  h2 {
+    font-weight: 600;
+  }
+  .sheet h2 {
+    font-weight: 500;
+  }
+  .screen-header:has(> .icon-button:first-child) {
+    padding-left: 12px;
+  }
+  .screen-header > .icon-button {
+    width: 44px;
+    background: var(--surface);
+    border-radius: 22px;
+    margin: 0 4px 0 0;
+  }
+  .screen-header .text-button {
+    font-weight: 600;
+  }
+  .group > h2,
+  .title-line h2 {
+    padding-left: 8px;
+  }
+  .group h3 {
+    padding-left: 8px;
+  }
+  .row-text strong {
+    font-weight: 500;
+  }
+  .rows,
+  .sets {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .rows > li,
+  .sets > li {
+    border: 0;
+    border-radius: var(--p);
+    background: var(--surface);
+  }
+  .rows > li:first-child,
+  .sets > li:first-child {
+    border-radius: var(--g) var(--g) var(--p) var(--p);
+  }
+  .rows > li:last-child,
+  .sets > li:last-child {
+    border-radius: var(--p) var(--p) var(--g) var(--g);
+  }
+  .rows > li:only-child {
+    border-radius: var(--g);
+  }
+  .rows .row,
+  .rows > li.row {
+    padding: 12px 16px;
+  }
+  .rows > li > .row {
+    border-radius: inherit;
+  }
+  .small-button {
+    border-radius: 24px;
+    font-weight: 600;
+    padding: 0 20px;
+  }
+  .button {
+    border-radius: 28px;
+    font-weight: 600;
+  }
+  .screen > .button + .button {
+    margin-top: -6px;
+  }
+  .nav {
+    padding-top: 2px;
+  }
+  .nav-link {
+    font-weight: 500;
+    gap: 3px;
+    border-radius: 20px;
+  }
+  .nav-link.active {
+    font-weight: 600;
+  }
+  .nav-link svg {
+    box-sizing: content-box;
+    padding: 3px 16px;
+    border-radius: 16px;
+  }
+  .nav-link.active svg {
+    background: var(--selected);
+  }
+  .search {
+    border-radius: 29px;
+    padding: 0 20px;
+  }
+  .cards {
+    gap: 8px;
+  }
+  .cards > li {
+    border-radius: var(--g);
+    padding: 0 16px;
+  }
+  .expand {
+    margin-right: -16px;
+    padding: 0 16px;
+    border-radius: var(--g);
+  }
+  .section-toggle {
+    font-weight: 600;
+  }
+  .section-toggle > svg {
+    margin-right: 8px;
+  }
+  .machine-exercises > .row {
+    border: 0;
+  }
+  .tabs,
+  .chips {
+    background: none;
+    padding: 0;
+    gap: 3px;
+    border-radius: 0;
+    flex-wrap: nowrap;
+  }
+  .tabs > *,
+  .chips > * {
+    flex: 1;
+    border-radius: 10px !important;
+    background: var(--surface);
+    font-weight: 600;
+    padding: 0 6px !important;
+  }
+  :is(.tabs, .chips) > :first-child {
+    border-radius: 24px 10px 10px 24px !important;
+  }
+  :is(.tabs, .chips) > :last-child {
+    border-radius: 10px 24px 24px 10px !important;
+  }
+  :is(.tabs, .chips) > [aria-pressed='true'] {
+    border-radius: 24px !important;
+  }
+  .chips > [aria-pressed='true'] {
+    background: var(--selected);
+  }
+  .field {
+    position: relative;
+    font-size: 12px;
+  }
+  .field > span {
+    position: absolute;
+    left: 18px;
+    top: 10px;
+    z-index: 1;
+  }
+  .field input,
+  .field textarea {
+    min-height: 60px;
+    padding: 24px 18px 6px;
+    border-radius: 20px;
+    font-size: 16px;
+  }
+  .field textarea {
+    padding-top: 28px;
+    min-height: 88px;
+  }
+  .setting {
+    align-items: center;
+  }
+  .muscles-card,
+  .trend,
+  .next-step,
+  .check-line {
+    border-radius: 28px;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .next-step {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  .group > .rest-line {
+    border-radius: var(--g);
+    padding: 10px 12px 10px 18px;
+    gap: 8px;
+  }
+  .group:has(.rest-line + .rest-line) {
+    gap: 10px;
+  }
+  .group > .rest-line:has(+ .rest-line) {
+    border-radius: var(--g) var(--g) var(--p) var(--p);
+  }
+  .group > .rest-line + .rest-line {
+    border-radius: var(--p) var(--p) var(--g) var(--g);
+    margin-top: -8px;
+  }
+  .change {
+    font-weight: 600;
+  }
+  .stepper button {
+    border-radius: 16px;
+  }
+  .stepper input,
+  .stepper output {
+    font-weight: 500;
+  }
+  .exercise-now {
+    gap: 14px;
+  }
+  .exercise-now strong {
+    font-weight: 600;
+  }
+  .exercise-now .text-button {
+    font-weight: 600;
+  }
+  .set.current {
+    border-radius: var(--g) !important;
+    background: var(--selected);
+    margin: 2px 0;
+  }
+  .set-row {
+    padding: 0 12px 0 18px;
+  }
+  .set-values strong,
+  .planned-values {
+    font-weight: 500;
+  }
+  .set-check.done {
+    border-radius: 16px;
+  }
+  .add-set {
+    border-radius: inherit;
+    padding: 0 24px 0 44px;
+  }
+  .group-head {
+    padding-left: 8px;
+  }
+  .workout-bar {
+    margin: 0 8px;
+    border-radius: 32px;
+    overflow: hidden;
+  }
+  .workout-bar > div:first-child {
+    padding-right: 16px;
+  }
+  .workout-bar .round {
+    border-radius: 20px;
+    width: 60px;
+  }
+  .workout-bar-main {
+    gap: 12px;
+  }
+  .workout-bar-main strong {
+    font-weight: 600;
+  }
+  .workout-bar-time {
+    font-weight: 500;
+    min-width: 88px;
+  }
+  .workout-bar-left {
+    display: flex;
+    gap: 4px;
+    height: 8px;
+    margin: 0 20px 18px;
+    background: none;
+  }
+  .workout-bar-left > div {
+    border-radius: 4px;
+  }
+  .workout-bar-left::after {
+    content: '';
+    flex: 1;
+    border-radius: 4px;
+    background: var(--accent-track);
+  }
+  .exercise-nav {
+    gap: 3px;
+    padding: 3px 8px 8px;
+  }
+  .exercise-nav > * {
+    background: var(--surface);
+    border-radius: 24px 8px 8px 24px;
+    gap: 4px;
+    padding: 8px 10px;
+  }
+  .exercise-nav > .after {
+    border-radius: 8px 24px 24px 8px;
+  }
+  .exercise-nav strong {
+    letter-spacing: -0.01em;
+  }
+  .day strong {
+    font-weight: 500;
+  }
+  .best {
+    font-weight: 500;
+  }
+  .next-step strong {
+    font-weight: 500;
+  }
+  .trend figcaption strong {
+    font-weight: 500;
+  }
+  .trend .load {
+    font-weight: 600;
+  }
+  .trend polyline {
+    stroke-width: 3;
+  }
+  .screen-footer > .button + .button {
+    border-radius: 10px 28px 28px 10px;
+  }
+  .screen-footer > .button:has(+ .button) {
+    border-radius: 28px 10px 10px 28px;
+  }
+  .sheet .button + .button {
+    border-radius: 10px 10px 28px 28px;
+    margin-top: -9px;
+  }
+  .sheet .button:has(+ .button) {
+    border-radius: 28px 28px 10px 10px;
+  }
+  .cards .machine-exercises > .row {
+    border: 0;
+  }
+  .search {
+    gap: 10px;
+    padding: 0 16px;
+  }
+  .search input::placeholder {
+    letter-spacing: -0.01em;
+  }
+  .exercise-nav > * {
+    padding: 8px 8px;
+    gap: 2px;
+  }
+  .exercise-nav strong {
+    letter-spacing: -0.02em;
+  }
+  .group h3 {
+    margin: 4px 0 10px;
+  }
+  .levels {
+    gap: 3px;
+  }
+  .levels button {
+    border-radius: 10px;
+    background: var(--line);
+  }
+  .levels button:first-child {
+    border-radius: 24px 10px 10px 24px;
+  }
+  .levels button:last-child {
+    border-radius: 10px 24px 24px 10px;
+  }
+  .levels button[aria-pressed='true'] {
+    border-radius: 24px;
+  }
+  .rows > li.muscle-edit {
+    padding: 10px 16px 10px;
+  }
+  .rows > li.muscle-line {
+    padding: 0 18px;
+  }
+  .rows > li.head {
+    padding: 12px 16px;
+  }
+  .muscle-edit > div:first-child strong,
+  .muscle-line strong {
+    font-weight: 600;
+  }
+  .option-cards {
+    gap: 2px;
+  }
+  .option-card {
+    border-radius: 4px;
+    padding: 14px 18px;
+  }
+  .option-card:first-child {
+    border-radius: 24px 24px 4px 4px;
+  }
+  .option-card:last-child {
+    border-radius: 4px 4px 24px 24px;
+  }
+  .option-card:has(:checked) {
+    border-radius: 24px;
+  }
+  .card,
+  .settings > div {
+    border-radius: 24px;
+    padding: 16px 18px;
+  }
+  .totals {
+    gap: 3px;
+  }
+  .totals > div {
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .totals > div:first-child {
+    border-radius: 24px 8px 8px 24px;
+  }
+  .totals > div:last-child {
+    border-radius: 8px 24px 24px 8px;
+  }
+  .totals dd,
+  .settings dd {
+    font-weight: 500;
+  }
+  .set-editor .stepper button,
+  .big-value .stepper button {
+    border-radius: 20px;
+  }
+  .set-editor .stepper input,
+  .set-editor .stepper output,
+  .big-value .stepper input {
+    font-weight: 500;
+  }
+  .sets-summary strong {
+    font-weight: 600;
+  }
+  .muscle-totals strong {
+    font-weight: 500;
+  }
+  .muscle-average strong {
+    font-weight: 500;
+  }
+  .index-head strong {
+    font-weight: 500;
+  }
+  .warmup-list strong {
+    font-weight: 500;
+  }
+  .pick {
+    border-radius: 16px;
+  }
+  .radio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .radio-list label {
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 0 18px;
+  }
+  .radio-list label:first-child {
+    border-radius: 24px 24px 4px 4px;
+  }
+  .radio-list label:last-child {
+    border-radius: 4px 4px 24px 24px;
+  }
+  .group:has(.check-line + .check-line) {
+    gap: 2px;
+  }
+  .group:has(.check-line + .check-line) > h2 {
+    margin-bottom: 10px;
+  }
+  .check-line:has(+ .check-line) {
+    border-radius: 24px 24px 4px 4px;
+  }
+  .check-line + .check-line {
+    border-radius: 4px 4px 24px 24px;
+  }
+  .check-line + .check-line:has(+ .check-line) {
+    border-radius: 4px;
+  }
+  .drag-handle {
+    margin-left: 4px;
+  }
+  .sortable .row {
+    padding-left: 4px !important;
+  }
+  .sets > li.warmup {
+    background: none;
+  }
+  .sets > li.warmup.current {
+    background: var(--surface);
+  }
+  .button-row {
+    gap: 3px;
+  }
+  .button-row > * {
+    border-radius: 28px 10px 10px 28px;
+  }
+  .button-row > :last-child {
+    border-radius: 10px 28px 28px 10px;
+  }
+  .screen > .hint {
+    padding: 0 4px;
+  }
+  .field select {
+    min-height: 60px;
+    padding: 24px 44px 6px 14px;
+    border-radius: 20px;
+    font-size: 16px;
+  }
+  .chips.wrap {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chips.wrap > :is(button, a) {
+    flex: none;
+    border-radius: 16px !important;
+    padding: 0 16px !important;
+  }
+  .group > .rest-line + .rest-line:has(+ .rest-line) {
+    border-radius: var(--p);
+  }
+  .group:has(.check-line + .check-line) > .hint {
+    margin-bottom: 10px;
+  }
+  .group:has(.check-line + .check-line) > h2:has(+ .hint) {
+    margin-bottom: 0;
+  }
+}

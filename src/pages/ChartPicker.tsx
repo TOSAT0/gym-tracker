@@ -6,8 +6,8 @@ import { type Chart, useChart } from '../lib/preferences'
 const OPTIONS: { value: Chart; name: string; text: string; preview: ReactNode }[] = [
   {
     value: 'steps',
-    name: 'A gradini',
-    text: 'Le ripetizioni, divise per peso',
+    name: 'Steps',
+    text: 'Reps, split by weight',
     preview: (
       <>
         <rect className="band" x="2" y="2" width="30" height="52" rx="4" />
@@ -20,8 +20,8 @@ const OPTIONS: { value: Chart; name: string; text: string; preview: ReactNode }[
   },
   {
     value: 'both',
-    name: 'Peso e ripetizioni',
-    text: 'Due riquadri, stessi giorni',
+    name: 'Weight and reps',
+    text: 'Two panels, same days',
     preview: (
       <>
         <polyline points="4,22 32,22 32,13 58,13 58,4 80,4" />
@@ -33,8 +33,8 @@ const OPTIONS: { value: Chart; name: string; text: string; preview: ReactNode }[
   },
   {
     value: 'strength',
-    name: 'Forza stimata',
-    text: 'Una linea sola, da peso e ripetizioni',
+    name: 'Estimated strength',
+    text: 'A single line, from weight and reps',
     preview: (
       <>
         <polyline points="4,50 18,42 32,40 46,28 60,26 80,8" />
@@ -44,8 +44,8 @@ const OPTIONS: { value: Chart; name: string; text: string; preview: ReactNode }[
   },
   {
     value: 'volume',
-    name: 'Chili totali',
-    text: 'Quanto hai sollevato in tutto',
+    name: 'Total kilos',
+    text: 'How much you lifted overall',
     preview: (
       <>
         <polyline points="4,48 20,26 32,16 42,40 56,8 66,36 80,14" />
@@ -56,13 +56,13 @@ const OPTIONS: { value: Chart; name: string; text: string; preview: ReactNode }[
 ]
 
 export function ChartPicker() {
-  const goBack = useGoBack('/storico?vista=carichi')
+  const goBack = useGoBack('/history?view=loads')
   const [chart, setChart] = useChart()
   return (
-    <Screen title="Grafico dell’andamento" subtitle="Vale per tutti gli esercizi" onBack={() => goBack()}>
-      <div className="chart-options" role="radiogroup" aria-label="Grafico dell’andamento">
+    <Screen title="Trend chart" subtitle="Applies to all exercises" onBack={() => goBack()}>
+      <div className="option-cards" role="radiogroup" aria-label="Trend chart">
         {OPTIONS.map(({ value, name, text, preview }) => (
-          <label key={value} className="chart-option">
+          <label key={value} className="option-card">
             <svg className="trend-preview" viewBox="0 0 84 56" aria-hidden="true">
               {preview}
             </svg>
@@ -74,7 +74,7 @@ export function ChartPicker() {
           </label>
         ))}
       </div>
-      <p className="hint">Gli esercizi a tempo e a corpo libero usano il grafico più adatto, se quello scelto non si può calcolare.</p>
+      <p className="hint">Timed and bodyweight exercises use the most suitable chart if the chosen one cannot be calculated. When an exercise lifts your body weight, strength and kilos include it.</p>
     </Screen>
   )
 }

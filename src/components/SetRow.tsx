@@ -12,18 +12,18 @@ type Props = {
   exercise?: Exercise
   machine?: Machine
   set: LoggedSet
-  /** Valori che verranno registrati, o già registrati. */
+  /** Values that will be logged, or already logged. */
   value: Result
-  /** È la prossima da fare e non c'è una pausa in corso. */
+  /** It is the next one to do and no rest is running. */
   current: boolean
   focused: boolean
   open: boolean
-  /** La serie a tempo è finita e mancano le ripetizioni. */
+  /** The timed set is over and its reps are missing. */
   waitingReps: boolean
-  /** Testo sotto i numeri, al posto di quello della serie. */
+  /** Text below the numbers, instead of the set's own. */
   hint?: string
   disabled: boolean
-  /** Le serie si segnano in ordine, e si riapre solo l'ultima fatta. */
+  /** Sets are ticked in order, and only the last one done can be reopened. */
   checkable: boolean
   onToggleEditor: () => void
   onChange: (value: Result) => void
@@ -37,27 +37,27 @@ export function SetRow({ number, entry, exercise, machine, set, value, current, 
   const starts = isTime && !done && !waitingReps
   const bodyweight = exercise?.equipment === 'bodyweight'
   const hasLoad = exercise?.equipment !== 'cardio' && (!isTime || !bodyweight || value.load > 0)
-  const side = exercise?.oneSide ? ' per lato' : ''
+  const side = exercise?.oneSide ? ' per side' : ''
   const shown = done || current ? { ...set, result: value } : { ...set, load: value.load }
   const text = setText(entry, shown, true)
 
   let note = hint ?? ''
-  if (waitingReps) note = 'Quante ripetizioni hai fatto?'
-  else if (!done && current && hasLoad && !bodyweight && value.load === 0) note = 'Tocca per inserire il peso'
-  else if (!done && current && !isTime && set.targetMax !== undefined) note = `obiettivo ${formatReps(set)}`
+  if (waitingReps) note = 'How many reps did you do?'
+  else if (!done && current && hasLoad && !bodyweight && value.load === 0) note = 'Tap to enter the weight'
+  else if (!done && current && !isTime && set.targetMax !== undefined) note = `goal ${formatReps(set)}`
 
   return (
     <li className={focused ? 'set current' : 'set'} aria-current={focused ? 'step' : undefined}>
       <div className="set-row">
         <span className="set-number">{number}</span>
-        <button type="button" className="set-values" aria-expanded={open} aria-label={`Cambia serie ${number}, ${text}`} disabled={disabled} onClick={onToggleEditor}>
+        <button type="button" className="set-values" aria-expanded={open} aria-label={`Change set ${number}, ${text}`} disabled={disabled} onClick={onToggleEditor}>
           <strong>{text}</strong>
           {note && <span>{note}</span>}
         </button>
         <button
           type="button"
           className={done ? 'set-check done' : 'set-check'}
-          aria-label={starts ? `Avvia serie ${number}` : `Serie ${number} fatta`}
+          aria-label={starts ? `Start set ${number}` : `Set ${number} done`}
           aria-pressed={starts ? undefined : done}
           disabled={disabled || !checkable}
           onClick={onCheck}
@@ -68,18 +68,18 @@ export function SetRow({ number, entry, exercise, machine, set, value, current, 
       {open && !disabled && (
         <div className="set-editor">
           {isTime && !waitingReps && (
-            <Value caption={`durata${side}`}>
-              <TimeStepper label="Durata" min={5} value={value.seconds ?? set.target} onChange={(seconds) => onChange({ ...value, seconds })} />
+            <Value caption={`time${side}`}>
+              <TimeStepper label="Duration" min={5} value={value.seconds ?? set.target} onChange={(seconds) => onChange({ ...value, seconds })} />
             </Value>
           )}
           {(!isTime || waitingReps || (done && entry.askReps)) && (
-            <Value caption={`ripetizioni${side}`}>
-              <NumberStepper label="Ripetizioni" integer min={isTime ? 0 : 1} value={value.reps ?? 0} onChange={(reps) => onChange({ ...value, reps })} />
+            <Value caption={`reps${side}`}>
+              <NumberStepper label="Reps" integer min={isTime ? 0 : 1} value={value.reps ?? 0} onChange={(reps) => onChange({ ...value, reps })} />
             </Value>
           )}
           {hasLoad && (
-            <Value caption={bodyweight ? 'kg di zavorra' : `kg${side}`}>
-              <NumberStepper label="Carico" min={0} next={(load, direction) => nextLoad(load, direction, exercise, machine)} value={value.load} onChange={(load) => onChange({ ...value, load })} />
+            <Value caption={bodyweight ? 'kg added' : `kg${side}`}>
+              <NumberStepper label="Load" min={0} next={(load, direction) => nextLoad(load, direction, exercise, machine)} value={value.load} onChange={(load) => onChange({ ...value, load })} />
             </Value>
           )}
           {children}
